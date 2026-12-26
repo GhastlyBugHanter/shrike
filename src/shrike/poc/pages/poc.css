@@ -1,0 +1,5 @@
+body{font:14px/1.5 system-ui,sans-serif;background:#16181d;color:#e6e6e6;max-width:960px;margin:24px auto;padding:0 16px}
+h1{font-size:20px}.note{color:#9aa}label{display:block;margin:8px 0;color:#bbb}
+input,textarea,select{display:block;width:100%;box-sizing:border-box;background:#0f1115;color:#eee;border:1px solid #333;border-radius:6px;padding:6px 8px;font:13px ui-monospace,monospace}
+input[type=number]{display:inline-block;width:80px}button{background:#2d6cdf;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;margin-right:6px}
+pre#log{background:#0f1115;border:1px solid #333;border-radius:6px;padding:10px;white-space:pre-wrap;font:12.5px ui-monospace,monospace;min-height:120px}

@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>PoC: catcher</title>
+<link rel="stylesheet" href="/poc.css"><script src="/_log.js"></script></head><body>
+<h1>Catcher</h1>
+<p class="note">Logs everything that arrives here: address, hash, window.name, referrer and every message. Use it as a redirect target, as the page a frame is sent to, or as the receiver of leaked messages.</p>
+<pre id="log"></pre>
+<script>
+bk.log("loaded", { url: location.href, hash: location.hash, name: window.name, referrer: document.referrer, opener: !!window.opener, framed: window !== window.top });
+window.addEventListener("hashchange", function () { bk.log("hash changed", location.hash); });
+</script></body></html>

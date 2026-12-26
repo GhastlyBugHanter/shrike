@@ -1,0 +1,924 @@
+{
+ "scope": {
+  "title": "Scope and rules",
+  "what": "Decides where Shrike may send requests, and how fast. Every tool obeys it.",
+  "how": [
+   {
+    "title": "Start on a program",
+    "steps": [
+     "Search for the program and choose it. Traffic is paused until you are ready. If the list is empty, open Radar and click Check now first.",
+     "Click Open the program page and read all the rules there.",
+     "Fill in the marker and the speed limit that the program asks for.",
+     "Add hosts that must never be touched.",
+     "Tick that you have read the rules, and click Save rules.",
+     "Click Resume traffic at the top."
+    ]
+   },
+   {
+    "title": "Check an address",
+    "steps": [
+     "Paste it under Is this address in scope?",
+     "The answer says which rule decided it."
+    ]
+   },
+   {
+    "title": "Work with an assistant",
+    "steps": [
+     "Tick what it may do without asking.",
+     "When it needs your yes, a question shows at the top of this page and in the top bar. Allow all answers every question on the page at once, except those that delete.",
+     "Open What they have changed to see everything it did."
+    ]
+   }
+  ],
+  "know": [
+   "The scope entries come from the platform. They are not a permission by themselves, so always read the program page.",
+   "Never touch always wins, even over an address that is in scope.",
+   "Strict mode also stops the test browser from reaching other sites. Some pages need hosts for fonts or login, and you can allow those.",
+   "If you switch back to a program, its marker, limit and hosts come back. You confirm the rules again each time.",
+   "If someone switches the program while this page is open, Save does nothing, so rules are never confirmed by mistake."
+  ]
+ },
+ "radar": {
+  "title": "Scope radar",
+  "what": "Watches HackerOne, Bugcrowd, Intigriti and YesWeHack, and tells you when a program or a target is new.",
+  "how": [
+   {
+    "title": "Find a program",
+    "steps": [
+     "Search for a name or a target under Programs.",
+     "Clear Open or Pays if you want to see closed programs, or those without a bounty.",
+     "Click a program to see its targets.",
+     "Click Test this program. You continue under Scope and rules."
+    ]
+   },
+   {
+    "title": "Get alerts on your phone",
+    "steps": [
+     "Install the ntfy app and subscribe to a topic with a name that is hard to guess.",
+     "In config.ini, in your Shrike data folder, write [ntfy] on one line and topic = your-topic on the next.",
+     "Restart Shrike and click Send test notice."
+    ]
+   },
+   {
+    "title": "Keep it running when Shrike is closed",
+    "steps": [
+     "Click Run in the background under Platforms. This works on Windows.",
+     "Windows then starts a short round every five minutes, for your user only.",
+     "Click Stop running in the background to remove it again."
+    ]
+   }
+  ],
+  "words": [
+   [
+    "New program",
+    "The platform has published it since the last round. The earlier you start, the fewer duplicates."
+   ],
+   [
+    "New scope",
+    "A program you may know has added a target."
+   ],
+   [
+    "Pays now",
+    "The program had no bounty before."
+   ],
+   [
+    "Reopened",
+    "It has been open before, so others have already tested it."
+   ]
+  ],
+  "know": [
+   "The first round only saves a baseline, so it gives no alerts.",
+   "The radar only reads the platforms. It never contacts a target.",
+   "A new program that pays also gets a starter kit: a text file with its scope, lines from the brief, and five tests to start with.",
+   "If a platform cannot be read directly, the radar uses a public list, which can be some hours behind.",
+   "On Windows, API tokens you write in config.ini are encrypted for your Windows account the next time Shrike starts."
+  ]
+ },
+ "brief": {
+  "title": "Program brief",
+  "what": "Keeps dated copies of the program's page and shows what has changed since last time.",
+  "how": [
+   {
+    "title": "Bugcrowd programs",
+    "steps": [
+     "Choose the program under Scope and rules.",
+     "Click Fetch from the platform.",
+     "Read the difference at the top. Lines with + are new."
+    ]
+   },
+   {
+    "title": "Other platforms",
+    "steps": [
+     "Open the program page, and copy the whole brief.",
+     "Paste it at the bottom and click Save a dated copy.",
+     "Do it again when you come back to the program. The changes are shown below."
+    ]
+   }
+  ],
+  "know": [
+   "What is new in a brief has been tested by few people, so start there.",
+   "With a copy here, Shrike can check that an assistant quotes the rules word for word.",
+   "Known issues on the program's list count as duplicates. Read the list before you report."
+  ]
+ },
+ "proxy": {
+  "title": "Proxy",
+  "what": "Records the traffic from the test browser, so you can read each request and send it on to the other tools.",
+  "how": [
+   {
+    "title": "Record traffic",
+    "steps": [
+     "Choose a program under Scope and rules, and confirm that you have read its rules.",
+     "Choose a profile next to Open test browser. Each account gets its own logins and cookies.",
+     "Click Open test browser and use the site as normal. Requests appear in the list.",
+     "Click a request to see it, with the response beside it."
+    ]
+   },
+   {
+    "title": "Find the interesting requests",
+    "steps": [
+     "Click Changes data to see only requests that write something.",
+     "Click Errors to see status 400 and above.",
+     "Tick Hide static files to remove images, styles and scripts.",
+     "Open More filters for host, account, tool, time, or a search in headers and content."
+    ]
+   },
+   {
+    "title": "Work on a request",
+    "steps": [
+     "Click Repeater to change it and send it again.",
+     "Click Fuzzer to try many values in one place.",
+     "Click A/B test to repeat it with another account's login.",
+     "Write a note. It is included when you save the request as evidence."
+    ]
+   }
+  ],
+  "know": [
+   "Traffic to hosts in scope is saved in full. For other hosts, only where it went is saved, under Out of scope.",
+   "Sent by shows which account made the request. You can correct it yourself.",
+   "The Limit in the top bar is shared by the tools, so they never go faster together than the program allows.",
+   "Clean up removes old traffic that you no longer need."
+  ]
+ },
+ "intercept": {
+  "title": "Intercept",
+  "what": "Stops requests on their way out, so you can change them before the server sees them.",
+  "how": [
+   {
+    "title": "Change a request on its way",
+    "steps": [
+     "Tick Hold requests.",
+     "To hold only some, fill in Methods or Path contains, and click Save filter. Opening a page is GET, sending a form is usually POST.",
+     "Do something in the test browser. The request waits in the list.",
+     "Click it, edit the text, and click Send."
+    ]
+   },
+   {
+    "title": "When you are done",
+    "steps": [
+     "Click Send all to release everything that is waiting.",
+     "Clear Hold requests. Otherwise the test browser keeps waiting."
+    ]
+   }
+  ],
+  "know": [
+   "Send unchanged ignores your edits. Drop stops the request, so the server never sees it.",
+   "The host cannot be changed here, and a changed path must be in scope.",
+   "Content-Length is worked out again, and the User-Agent marker is always put back.",
+   "The original and your version are both saved in the history."
+  ]
+ },
+ "rules": {
+  "title": "Rewrite rules",
+  "what": "Changes requests or responses automatically, every time they pass through the proxy.",
+  "how": [
+   {
+    "title": "Add a header to every request",
+    "steps": [
+     "Set Where to the request headers.",
+     "Leave Match empty.",
+     "Write the whole line in Replace with, for example X-Test: 1.",
+     "Click Add rule."
+    ]
+   },
+   {
+    "title": "Replace text",
+    "steps": [
+     "Choose where to look.",
+     "Write the text to find in Match. Tick Regex if it is a pattern. A pattern that takes too long is switched off, so it cannot hold up your browser.",
+     "Write the new text in Replace with. Leave it empty to remove the text.",
+     "Watch Hits to see that the rule works."
+    ]
+   }
+  ],
+  "know": [
+   "Rules only apply to hosts in scope.",
+   "Request rules run before Intercept, and the changed request is what you see in the history.",
+   "Response rules run after the server's own response has been saved, so the history shows the real response.",
+   "Untick a rule to turn it off without losing it. The User-Agent marker is always put back."
+  ]
+ },
+ "clean": {
+  "title": "Clean up",
+  "what": "Removes passwords, sessions and old traffic from the history, and makes the database smaller.",
+  "how": [
+   {
+    "title": "Protect an open report",
+    "steps": [
+     "Write which report it is, and choose what to lock.",
+     "Click Lock. Do it when you send the report.",
+     "When the report is closed, click Unlock and write UNLOCK."
+    ]
+   },
+   {
+    "title": "Hide logins",
+    "steps": [
+     "Choose a host and an age, and click Count to see what that covers.",
+     "Click Mask logins. Passwords, card numbers and tokens in those requests become [masked]."
+    ]
+   },
+   {
+    "title": "Make the database smaller",
+    "steps": [
+     "Stop testing and close the test browser.",
+     "Leave Make a backup first ticked if you have the space.",
+     "Click Shrink database and wait. You can work on another page meanwhile."
+    ]
+   },
+   {
+    "title": "Put a finished program aside",
+    "steps": [
+     "Choose the program's hosts.",
+     "Write a name under Move to an archive and click Move to archive.",
+     "Open it later under Sessions."
+    ]
+   }
+  ],
+  "know": [
+   "Masking and deleting cannot be undone.",
+   "Locks hold for this session only. Lock the report in the session where its traffic is.",
+   "To delete a request you saved, first remove it from the workspace or remove its note.",
+   "A masked request cannot be sent again with its old login.",
+   "If something keeps reading the database, compacting stops and Shrike says why. Close it and click again."
+  ]
+ },
+ "dom": {
+  "title": "DOM monitor",
+  "what": "Watches what the page's own scripts do in the test browser. Use it to find DOM XSS and weak postMessage handling.",
+  "how": [
+   {
+    "title": "Find where your text ends up",
+    "steps": [
+     "Choose a program under Scope and rules, then tick Monitor on.",
+     "Reload the page in the test browser.",
+     "Put the canary in the address, in form fields or in messages.",
+     "Look for events with a star. They show that the canary reached a sink, such as innerHTML."
+    ]
+   },
+   {
+    "title": "Check message listeners",
+    "steps": [
+     "Look for none visible under Sender check. The page may accept messages from any site.",
+     "Click the row to read the code, and look for what it does with the message.",
+     "Send it a message from the PoC server to test your idea."
+    ]
+   }
+  ],
+  "words": [
+   [
+    "checks origin",
+    "The code looks at who sent the message. The check can still be wrong, so read it."
+   ],
+   [
+    "only source",
+    "It checks which window sent the message, but not which site."
+   ],
+   [
+    "none visible",
+    "No check was found in the listener. It may be in a function it calls."
+   ],
+   [
+    "unknown",
+    "The code cannot be read from here."
+   ]
+  ],
+  "know": [
+   "Only pages in scope are watched, and only in the test browser.",
+   "What it sees stays on your computer. Nothing is sent to the target.",
+   "A page marked blocked by CSP cannot be watched. Its security policy is never changed.",
+   "The monitor can affect a page slightly, so turn it off when you record proof for a report."
+  ]
+ },
+ "repeater": {
+  "title": "Repeater",
+  "what": "Send one request again and again with small changes, and see what the server does.",
+  "how": [
+   {
+    "title": "Send a changed request",
+    "steps": [
+     "Open a request under Proxy and click Repeater, or click New empty request.",
+     "Change the text, for example an id, a header or a value in the body.",
+     "Click Send, or press Ctrl+Enter.",
+     "Read the response on the right."
+    ]
+   },
+   {
+    "title": "Compare two responses",
+    "steps": [
+     "Send the request at least twice.",
+     "Tick two rows under Sent.",
+     "The difference is shown below. Lines with - come from the older response and lines with + from the newer."
+    ]
+   },
+   {
+    "title": "Test for a race condition",
+    "steps": [
+     "Choose a request that should only work once, such as using a voucher on your own test account.",
+     "Enter how many to send beside Send at once.",
+     "Click HTTP/2 if the server supports it. All requests then arrive in one network packet, which gives the best timing.",
+     "Click Send at once. If more than one succeeds, look closer."
+    ]
+   }
+  ],
+  "know": [
+   "Content-Length is worked out for you, and the program's User-Agent marker is always added.",
+   "Send at once never sends more than the program's limit per second, and then waits so that the average speed holds.",
+   "Your changes are saved while you type. Everything you send is saved in the history.",
+   "A line with [[Shrike: …]] stands for binary content. Leave it as it is, and the original bytes are sent."
+  ]
+ },
+ "wsrep": {
+  "title": "WebSocket",
+  "what": "Open a WebSocket connection yourself and send your own messages.",
+  "how": [
+   {
+    "title": "Repeat a connection from the test browser",
+    "steps": [
+     "Find the WebSocket request under Proxy and note its No.",
+     "Enter the number in Load from request No. and click Load.",
+     "Check the headers, then click Connect.",
+     "Choose a message under Sent earlier, change it, and click Send."
+    ]
+   },
+   {
+    "title": "Things to try",
+    "steps": [
+     "Change an id in a message to one that belongs to your other test account.",
+     "Change the Origin header to a site of your own and connect. If it still works with only a cookie, look closer.",
+     "Remove the Cookie header and connect, to see what works without a login."
+    ]
+   }
+  ],
+  "know": [
+   "The scope is checked when you connect, and each message waits for the program's speed limit.",
+   "Tick Binary (hex) to send bytes, for example 0a1b2c.",
+   "The handshake and all messages are saved in the history."
+  ]
+ },
+ "accounts": {
+  "title": "Access tests",
+  "what": "Checks if one account can reach another account's data. Use only accounts you own.",
+  "how": [
+   {
+    "title": "Set up two accounts",
+    "steps": [
+     "Log in as Account A and Account B in the test browser, each with its own profile.",
+     "Click New account and enter a name.",
+     "Under Proxy, find a request that account made while logged in. Enter its No. and click Load.",
+     "Enter a check address, such as a page with the account's own profile, and click Save account.",
+     "Do the same for the other account."
+    ]
+   },
+   {
+    "title": "Run a test",
+    "steps": [
+     "Under Proxy, find requests where Account A reads its own data. Enter their numbers, for example 12, 15-18.",
+     "Choose B under Send them as, and A under Compare with.",
+     "If you can, enter a marker: a text that only exists in A's data, such as PRIV-A.",
+     "Click Run test, then click a row to see how the responses differ."
+    ]
+   },
+   {
+    "title": "Test requests that change data",
+    "steps": [
+     "Use an object on Account A that you can afford to lose.",
+     "Tick Include requests that change something.",
+     "Enter a check request: a GET where A reads that object.",
+     "Run the test. Shrike reads the object before and after, so you know if it really changed."
+    ]
+   }
+  ],
+  "words": [
+   [
+    "possible",
+    "The other account may have got the owner's data. Check it by hand before you report."
+   ],
+   [
+    "held",
+    "The access check works. The owner gets through and the other account does not."
+   ],
+   [
+    "look",
+    "Something unexpected, such as a redirect or different content. Read the response."
+   ],
+   [
+    "unclear",
+    "The test cannot tell. The reason says what to change before you run it again."
+   ],
+   [
+    "open?",
+    "The same response comes even without a login. It may simply be public."
+   ],
+   [
+    "invalid",
+    "The owner did not get through either, so there is nothing to compare with."
+   ],
+   [
+    "skipped",
+    "Not sent, for example because it changes data and that is not turned on."
+   ],
+   [
+    "error",
+    "No response came back."
+   ]
+  ],
+  "know": [
+   "With a check address, Shrike makes sure the session works before the run and during it. It stops if the login has expired. If a bot check such as Cloudflare answers instead, it goes on and says so.",
+   "Renew the session automatically works best with a refresh token request. A login request with a password would keep that password in the account.",
+   "The login is only sent to hosts in scope, or only to the hosts you list on the account.",
+   "For a reliable held on 403 and 404, choose the owner account under Compare with, not the saved response."
+  ]
+ },
+ "fuzzer": {
+  "title": "Fuzzer",
+  "what": "Tries a list of values in one place of a request, and shows which responses stand out.",
+  "how": [
+   {
+    "title": "Try a list of values",
+    "steps": [
+     "Open a request under Proxy and click Fuzzer.",
+     "Select the text to replace, for example an id, and click Mark selection.",
+     "Write the values, one per line, or choose a number series or a word list.",
+     "Read the plan above the button: how many requests, and how long it takes.",
+     "Click Start."
+    ]
+   },
+   {
+    "title": "Read the results",
+    "steps": [
+     "Tick Only those that stand out.",
+     "The note says why a row stands out: another status, another size, or the text you asked for.",
+     "Click a row to see the whole response."
+    ]
+   }
+  ],
+  "know": [
+   "The original request goes first. If it gets no response, nothing else is sent.",
+   "It stops by itself if the target stops answering, or says 429 (too many requests) five times in a row.",
+   "Values in the first line are URL encoded for you. Tick Send the values exactly as written to turn that off.",
+   "At most 5000 requests per run, always within the program's speed limit. Check that the program allows this kind of testing.",
+   "Put your own word lists, as text files, in the wordlists folder with your Shrike data."
+  ]
+ },
+ "poc": {
+  "title": "PoC server",
+  "what": "Serves test pages on your own computer, so you can show how another website could misuse a bug.",
+  "how": [
+   {
+    "title": "Use a ready page",
+    "steps": [
+     "Choose a page. Opener and Frame send messages to the target, CSRF form sends a form, and Catcher logs what arrives.",
+     "Choose which origin it runs from.",
+     "Fill in the fields.",
+     "Choose the account that should be logged in, and click Open in test browser.",
+     "Follow the buttons on the page. What happens shows in the log here."
+    ]
+   },
+   {
+    "title": "Write your own page",
+    "steps": [
+     "Enter a file name and click New from template.",
+     "Change the content and click Save.",
+     "Click Open. In your page, bk.log(name, data) writes to the log."
+    ]
+   }
+  ],
+  "know": [
+   "127.0.0.1 and localhost are two different sites to the browser. One can play the attacker and the other the victim.",
+   "Only you can reach these pages. They are never on the internet.",
+   "Pages do nothing until you click, except Catcher, and CSRF form if you choose Send the form at once.",
+   "The target loads through the proxy, with the same scope, limit and marker as always. Only use your own test accounts."
+  ]
+ },
+ "callback": {
+  "title": "Callback",
+  "what": "Gives you an address on the internet that shows when a server visits it. Use it to find blind SSRF and similar bugs.",
+  "how": [
+   {
+    "title": "Set up once",
+    "steps": [
+     "Download cloudflared from Cloudflare's GitHub page. It is free and needs no account.",
+     "Name it cloudflared.exe, and put it in the tools folder with your Shrike data."
+    ]
+   },
+   {
+    "title": "Catch a visit",
+    "steps": [
+     "Click Start tunnel and wait for the address.",
+     "Write what you are testing and click New address.",
+     "Click the address to copy it, and put it in the field you are testing.",
+     "If the server visits it, a hit shows below. Click it to see the headers and the body."
+    ]
+   },
+   {
+    "title": "Answer in your own way",
+    "steps": [
+     "Choose an address under Give an address its own answer.",
+     "Write the status, the content type and the text, and click Use this answer."
+    ]
+   }
+  ],
+  "know": [
+   "Use a new address for each test. Then a hit tells you which test caused it.",
+   "Add /r?to=https://… after an address to make it redirect, for chains.",
+   "Your own browser also makes a hit if you open the address, so check who the visitor was.",
+   "It catches HTTP and HTTPS, not DNS lookups alone.",
+   "Check the program's rules first. Some forbid outside services, and many want more proof than a single visit.",
+   "Redirects and answers only work for addresses you made here. Hits on anything else are kept short.",
+   "The tunnel closes when you close Shrike."
+  ]
+ },
+ "map": {
+  "title": "Target map",
+  "what": "Shows every address a host has shown you, one row per endpoint.",
+  "how": [
+   {
+    "title": "Read the map",
+    "steps": [
+     "Choose a host.",
+     "Look for paths with an {id}. They often read or change one object, so they are good for access tests.",
+     "Click a row to open the latest request to it."
+    ]
+   }
+  ],
+  "know": [
+   "Numbers and long ids in a path are shown as {id}, so each endpoint is one row.",
+   "The map only knows what you have visited. See Recon and Functions for what you have not."
+  ]
+ },
+ "recon": {
+  "title": "Recon",
+  "what": "Finds paths, hosts and parameters that saved JavaScript, HTML and JSON mention.",
+  "how": [
+   {
+    "title": "Find pages you have not seen",
+    "steps": [
+     "Choose a host and click Read files.",
+     "Leave Only not visited ticked.",
+     "Click a path to open the file that mentions it, and read how it is used."
+    ]
+   }
+  ],
+  "know": [
+   "Nothing is sent. It only reads what you have already recorded.",
+   "A path in a file is not a permission to test it. The scope still decides what can be sent."
+  ]
+ },
+ "surface": {
+  "title": "Functions",
+  "what": "Lists every function the site's scripts name, and shows which have never been called.",
+  "how": [
+   {
+    "title": "Find forgotten functions",
+    "steps": [
+     "Use the site in the test browser first, so the scripts are saved.",
+     "Click Read scripts.",
+     "Leave Never called ticked, and look for names that sound like admin, export or change.",
+     "Click a row to open the script, and see how the function is called."
+    ]
+   },
+   {
+    "title": "Compare old and new",
+    "steps": [
+     "Look under Old against new.",
+     "If one request sent a password or a code and a newer one did not, read both.",
+     "Try the newer one on your own account."
+    ]
+   },
+   {
+    "title": "See what is new next time",
+    "steps": [
+     "Click Mark all as seen when you are done.",
+     "Come back later, use the site again, and tick New since seen."
+    ]
+   }
+  ],
+  "know": [
+   "Nothing is sent. A name in a script is not a permission to test it.",
+   "Added later means the name was not there on the first day you recorded that host. New code has been tested by fewer people.",
+   "None under Proof only means that no such field was seen in the request."
+  ]
+ },
+ "builds": {
+  "title": "Code changes",
+  "what": "Watches a target's public scripts and tells you what is new in each build, so you can test new features first.",
+  "how": [
+   {
+    "title": "Start watching",
+    "steps": [
+     "Choose the program under Scope and rules, and confirm its rules.",
+     "Check that the program allows automated requests.",
+     "Write the pages to watch, and other hosts that serve their scripts.",
+     "Click Start watching, and then Look now to save the first copy."
+    ]
+   },
+   {
+    "title": "Read what is new",
+    "steps": [
+     "Click a report. API calls added is the best place to start.",
+     "Test new calls on your own accounts. Try the owner first, then the other account."
+    ]
+   }
+  ],
+  "know": [
+   "The first look only saves a copy. Reports come from the second build on.",
+   "With no new code, one request per page is sent. A new build is fetched in full, one request per script file.",
+   "It never logs in, sends no cookies, and stops at a robot check.",
+   "It uses the program's marker and speed limit, and holds still while traffic to the program is paused.",
+   "If the scripts are on a host you have not written, the target says so and that host is not contacted."
+  ]
+ },
+ "passive": {
+  "title": "Passive checks",
+  "what": "Reads your saved traffic and points out things worth a look, such as keys, CORS and message listeners.",
+  "how": [
+   {
+    "title": "Go through the list",
+    "steps": [
+     "Click Read new traffic.",
+     "Start with medium at the top.",
+     "Click a row to open the request, and check it by hand."
+    ]
+   }
+  ],
+  "words": [
+   [
+    "medium",
+    "Worth checking first, such as a possible key, or CORS that reflects the sender."
+   ],
+   [
+    "low",
+    "Sometimes useful together with something else."
+   ],
+   [
+    "info",
+    "Good to know. Rarely a finding by itself."
+   ]
+  ],
+  "know": [
+   "Nothing is sent.",
+   "New traffic is also read in the background while Shrike runs.",
+   "Many programs do not accept missing headers, cookie flags or version numbers. Read the exceptions first."
+  ]
+ },
+ "coverage": {
+  "title": "Coverage",
+  "what": "Keeps track of what you have tested on a program, and what is left.",
+  "how": [
+   {
+    "title": "Start a list",
+    "steps": [
+     "Choose the program under Scope and rules.",
+     "Click New file. You get a list of common vulnerability classes.",
+     "Open the file in a text editor. The folder is shown at the top of the page.",
+     "Change not yet when you have tested something, and write a note."
+    ]
+   }
+  ],
+  "words": [
+   [
+    "not yet",
+    "Not tested."
+   ],
+   [
+    "surface",
+    "Only looked at quickly."
+   ],
+   [
+    "held",
+    "Tested, and it is safe."
+   ],
+   [
+    "hit",
+    "Gave a finding."
+   ],
+   [
+    "excluded",
+    "The rules forbid it."
+   ]
+  ],
+  "know": [
+   "Add your own rows for features under Feature map.",
+   "Lines that start with - under Closed show in Do not repeat.",
+   "An assistant can read this list, so it does not test the same thing twice."
+  ]
+ },
+ "workspace": {
+  "title": "Workspace",
+  "what": "Your notes for one program: leads, rules, things to clean up, and evidence for the report.",
+  "how": [
+   {
+    "title": "Keep track while you test",
+    "steps": [
+     "Write each idea under Leads, with the number of the request.",
+     "Set it to Candidate when it looks real, or Closed, no finding when it does not.",
+     "Write test objects under Cleanup list, and tick them off when they are gone."
+    ]
+   },
+   {
+    "title": "Prepare evidence",
+    "steps": [
+     "Write a title and the numbers of the requests, in order.",
+     "Click Ready to report? and fix what it says.",
+     "Click Save as text, or Save as images.",
+     "Read through the file before you attach it."
+    ]
+   }
+  ],
+  "words": [
+   [
+    "OK",
+    "Nothing to do."
+   ],
+   [
+    "Look",
+    "Read it and decide yourself."
+   ],
+   [
+    "Fix",
+    "Should be solved before you send the report."
+   ]
+  ],
+  "know": [
+   "Secrets are masked in the evidence. The same number stands for the same value throughout the file.",
+   "Always include a comparison, such as the same request from the owner. It is what convinces the reader.",
+   "Write handover makes one text file with everything, but no logins.",
+   "You write the report yourself. The evidence is an attachment."
+  ]
+ },
+ "codec": {
+  "title": "Decoder",
+  "what": "Decodes and encodes text, reads JWT tokens, and compares two texts.",
+  "how": [
+   {
+    "title": "Decode",
+    "steps": [
+     "Paste the text and choose the format.",
+     "Click Decode.",
+     "Click Use result as text if it is encoded more than once."
+    ]
+   },
+   {
+    "title": "Compare",
+    "steps": [
+     "Paste one text on each side and click Compare.",
+     "Lines with - are only on the left, and lines with + only on the right."
+    ]
+   }
+  ],
+  "know": [
+   "Nothing leaves your computer.",
+   "The signature of a JWT is not checked, only shown."
+  ]
+ },
+ "chat": {
+  "title": "Assistant",
+  "what": "Lets Claude Code work with Shrike: read the history, suggest tests, and send requests within your limits.",
+  "how": [
+   {
+    "title": "Start",
+    "steps": [
+     "Install Claude Code and log in to it once.",
+     "Choose a model, and leave Ask first on.",
+     "Write what you want, for example: look through the latest requests and suggest what to test.",
+     "When it wants to send something, read the request and click Allow or Refuse."
+    ]
+   }
+  ],
+  "know": [
+   "It can only reach targets through Shrike, so scope, speed limit and marker always apply.",
+   "It sees secrets as [hidden], and never your passwords. Settings, logins and traffic files are closed to it.",
+   "It works in the reports folder. For any other file, and for web searches in every mode, it asks you first.",
+   "It uses your own Claude Code account and its usage.",
+   "Work on its own means it does not ask before it sends. Only use that when you know the program well.",
+   "Claude may refuse some security work. Anthropic's Cyber Verification Program gives fewer interruptions, and bug bounty hunters can apply.",
+   "It can make mistakes. Check every finding by hand before you report."
+  ]
+ },
+ "mcp": {
+  "title": "Connect with MCP",
+  "what": "Shows which agents are connected, and decides what they may do. An agent is an assistant outside Shrike, such as Claude Desktop or Claude Code.",
+  "how": [
+   {
+    "title": "Connect an assistant",
+    "steps": [
+     "Click Test the connection. It should say that it works.",
+     "Choose your kind of assistant, and follow the steps on the page.",
+     "Click Copy, and paste the text where the steps say.",
+     "Restart the assistant, and send it the first message on the page."
+    ]
+   },
+   {
+    "title": "Allow an agent",
+    "steps": [
+     "Start the agent. It shows in the list, and a mark shows at the top of the window.",
+     "Check that you started it yourself, and click Allow. You are asked once.",
+     "Click Ask before each send if you want to read every request first. The questions come under Scope and rules.",
+     "Click Disconnect to stop it at once.",
+     "Tick Show a desktop notice if you want to be told when Shrike is in the background. A red number in the menu always shows where something waits."
+    ]
+   },
+   {
+    "title": "Let it run on its own",
+    "steps": [
+     "Read the program's rules. Many programs forbid automated testing, or limit it.",
+     "Set the marker and the speed limit under Scope and rules, and add your own test accounts under Access tests.",
+     "Click Allow for the agent. You do not need YOLO mode for this.",
+     "Give it a goal and an end: what to test, with which accounts, what it must not change, and when to stop.",
+     "Tick Show a desktop notice, so you know when it waits for you.",
+     "Check every finding by hand before you report it."
+    ]
+   },
+   {
+    "title": "Use YOLO mode",
+    "steps": [
+     "Read the red box. In YOLO mode every connected agent can use all of Shrike without asking, and sees your logins.",
+     "Write YOLO, and click Turn on YOLO mode. A red mark stays at the top of the window while it is on.",
+     "Click Turn off YOLO mode when you are done. It also ends when Shrike closes.",
+     "To have it on from the start, start Shrike with shrike --yolo."
+    ]
+   },
+   {
+    "title": "If it does not connect",
+    "steps": [
+     "Check that Shrike is running, and click Test the connection.",
+     "If the test works, the fault is in the assistant's settings. Copy the text again, and look for a missing comma or bracket.",
+     "If you have moved Shrike or changed Python, the paths are new. Copy the text again."
+    ]
+   }
+  ],
+  "words": [
+   [
+    "Looks",
+    "Reads the history, notes and rules. Nothing leaves your computer because of the tool itself."
+   ],
+   [
+    "Changes things in Shrike",
+    "Adds notes, makes addresses, or chooses a program. Some changes wait for your yes."
+   ],
+   [
+    "Sends to the target",
+    "Makes real requests. Always within scope and speed limit."
+   ],
+   [
+    "Only in YOLO mode",
+    "The tool control, which can use every function of the program. Deleting, and wider scope or limits, still wait for your click."
+   ]
+  ],
+  "know": [
+   "Many models refuse security work or stop halfway. For automatic work, use one that is approved for security testing, such as Claude with Anthropic's Cyber Verification Program, or one that seldom refuses it.",
+   "A model that seldom refuses also seldom stops itself. Keep the scope tight and the speed low, and use only test accounts.",
+   "What the assistant reads is sent to the company behind it. Passwords and keys are hidden, but not every private detail can be recognised.",
+   "With several sessions running, the assistant must say which one it means.",
+   "The key that lets it in is in your user data folder. Never share that folder.",
+   "An assistant that can also run commands can go around these limits. Give it only access you would give a person."
+  ]
+ },
+ "sessions": {
+  "title": "Sessions",
+  "what": "Runs several Shrikes at once, each with its own program, history and accounts.",
+  "how": [
+   {
+    "title": "Work on two programs",
+    "steps": [
+     "Write a name and click Start session.",
+     "A new window opens. Choose the other program there."
+    ]
+   },
+   {
+    "title": "Work on the same program twice",
+    "steps": [
+     "Tick Same program, settings and accounts as here.",
+     "Start the session, and confirm the rules in the new window."
+    ]
+   }
+  ],
+  "know": [
+   "Each session has its own history, scope, accounts, test browsers and ports.",
+   "The radar, the program list and the proxy certificate are shared.",
+   "Two sessions on the same program also share its speed limit.",
+   "Pause only stops the session you are in.",
+   "An assistant must say which session it means when more than one is running."
+  ]
+ }
+}

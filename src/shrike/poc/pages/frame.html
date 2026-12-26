@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>PoC: frame + postMessage</title>
+<link rel="stylesheet" href="/poc.css"><script src="/_log.js"></script></head><body>
+<h1>Frame + postMessage</h1>
+<p class="note">Puts the target in an iframe on this page. Shows if the page can be framed, and sends messages to the frame. Framing alone usually counts as clickjacking and rarely pays. This is a tool for chains.</p>
+<label>Target URL <input id="target"></label>
+<label>Window to send to <input id="path" placeholder="f  or  f.frames[0]"></label>
+<label>targetOrigin <input id="to"></label>
+<label>Message (JSON or text) <textarea id="msg" rows="5"></textarea></label>
+<p><button id="load">1. Load in the frame</button> <button id="send">2. Send the message</button></p>
+<iframe id="fr" name="bk_frame" style="width:100%;height:420px;border:1px solid #555;background:#fff"></iframe>
+<pre id="log"></pre>
+<script>
+["target", "path", "to", "msg"].forEach(function (k) { document.getElementById(k).value = bk.q(k, k === "path" ? "f" : k === "to" ? "*" : ""); });
+var fr = document.getElementById("fr");
+fr.onload = function () { var same = false; try { same = !!fr.contentWindow.location.href; } catch (e) {} bk.log("frame loaded", same ? "same origin, or an empty or error page (blocked framing often looks like this)" : "another origin loaded, so framing is allowed"); };
+document.getElementById("load").onclick = function () { fr.src = document.getElementById("target").value; bk.log("loading", fr.src); };
+document.getElementById("send").onclick = function () {
+  try {
+    var p = document.getElementById("path").value.trim() || "f";
+    if (!/^f(\.frames\[\d+\]){0,4}$/.test(p)) throw new Error("Write the window as f, f.frames[0] ...");
+    var t = Function("f", "return " + p)(fr.contentWindow), m = bk.parse(document.getElementById("msg").value), to = document.getElementById("to").value || "*";
+    t.postMessage(m, to); bk.log("sent to " + p + " with targetOrigin " + to, m);
+  } catch (e) { bk.log("error", String(e)); }
+};
+</script></body></html>

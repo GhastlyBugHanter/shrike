@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>PoC: opener + postMessage</title>
+<link rel="stylesheet" href="/poc.css"><script src="/_log.js"></script></head><body>
+<h1>Opener + postMessage</h1>
+<p class="note">Opens the target in a window of its own (with this page as window.opener) and sends messages to it, or to a frame inside it. Nothing happens until you click.</p>
+<label>Target URL <input id="target"></label>
+<label>Window to send to <input id="path" placeholder="w  or  w.frames[0]  or  w.frames[0].frames[0]"></label>
+<label>targetOrigin <input id="to" placeholder="*"></label>
+<label>Message (JSON or text) <textarea id="msg" rows="6"></textarea></label>
+<label>Repeat <input id="times" type="number" min="1" max="50" value="1"> times, <input id="gap" type="number" min="50" value="500"> ms apart</label>
+<p><button id="open">1. Open the target</button> <button id="send">2. Send the message</button> <button id="close">Close the window</button></p>
+<pre id="log"></pre>
+<script>
+var w = null;
+["target", "path", "to", "msg"].forEach(function (k) { document.getElementById(k).value = bk.q(k, k === "path" ? "w" : k === "to" ? "*" : ""); });
+function resolve() { var p = document.getElementById("path").value.trim() || "w"; if (!/^w(\.frames\[\d+\]){0,4}$/.test(p)) throw new Error("Write the window as w, w.frames[0] ..."); return Function("w", "return " + p)(w); }
+document.getElementById("open").onclick = function () { w = window.open(document.getElementById("target").value, "bk_target"); bk.log("opened", document.getElementById("target").value); };
+document.getElementById("send").onclick = function () {
+  if (!w || w.closed) return bk.log("error", "Open the target first.");
+  var n = Math.max(1, +document.getElementById("times").value || 1), gap = Math.max(50, +document.getElementById("gap").value || 500), i = 0;
+  (function go() {
+    try { var t = resolve(), m = bk.parse(document.getElementById("msg").value), to = document.getElementById("to").value || "*"; t.postMessage(m, to); bk.log("sent (" + (i + 1) + "/" + n + ") to " + document.getElementById("path").value + " with targetOrigin " + to, m); }
+    catch (e) { bk.log("error", String(e)); }
+    if (++i < n) setTimeout(go, gap);
+  })();
+};
+document.getElementById("close").onclick = function () { if (w) w.close(); };
+</script></body></html>

@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Shrike</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header class="strip" aria-label="Status">
+  <div class="brand" id="brand"><svg class="eye" viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><path d="M1 13C5 5 13 2 23 4 20 6 19 8 18.5 10.5 21 15 14 21 8.5 19 5 18 2.5 16 1 13Z" fill="#E8E2D8"/><g class="open"><path d="M7 13.5c2-3 6-3.5 8.5-1.5-2 3.5-6 4-8.5 1.5Z" fill="#0F0F11"/><circle cx="11.3" cy="12.8" r="1.5" fill="#E0202E"/></g><g class="shut"><path d="M6.6 13.2c2.4-1.5 6.4-2.2 9.2-1.4-2 2.900-6.600 3.600-9.200 1.400Z" fill="#0F0F11"/><path d="M8.200 13.300c2 .6 4.400.2 6.200-1" fill="none" stroke="#E0202E" stroke-width=".9" stroke-linecap="round"/></g></svg>Shrike <span id="version"></span></div>
+  <div class="stat" title="Switch or open a session">Session <b id="st-session">Main</b></div>
+  <div class="stat"><span id="st-scope-led" class="led off"></span>Program <b id="st-scope">none chosen</b></div>
+  <div class="stat"><span id="st-proxy-led" class="led off"></span>Proxy <b id="st-proxy"></b></div>
+  <div class="stat">Limit <b id="st-rate"></b></div>
+  <div class="stat" id="st-pass-box" hidden><span class="led warn"></span>Past the proxy <b id="st-pass"></b></div>
+  <div class="stat" id="st-ask-box" title="An assistant has a question for you under Scope and rules" hidden><span class="led bad"></span><b id="st-ask"></b></div>
+  <div class="stat" id="st-agent-box" title="An agent wants to use Shrike" hidden><span class="led bad"></span><b id="st-agent"></b></div>
+  <div class="stat yolo-on" id="st-yolo-box" title="Agents may use everything without asking you. Deleting and wider limits still ask" hidden><b>YOLO mode is on</b></div>
+  <div class="stat" id="st-strict-box" title="The test browser only reaches scope and hosts you allowed" hidden><span class="led on"></span>Strict mode</div>
+  <div class="stat" id="st-job-box" hidden><span class="led warn"></span><b id="st-job"></b></div>
+  <div class="stat" id="st-icpt-box" hidden><span id="st-icpt-led" class="led off"></span>Intercept <b id="st-icpt">off</b></div>
+  <span class="grow"></span>
+  <button id="guide-open" class="btn quiet" aria-expanded="false" aria-controls="guide" title="Instructions for this page (F1)">Guide</button>
+  <button id="st-pause" class="btn danger">Pause all traffic</button>
+</header>
+<nav class="rail" aria-label="Tools">
+  <div id="tools" class="tools"></div>
+  <button id="shortcut" class="quit" title="Puts Shrike on your desktop and in the menu of programs" hidden>Add shortcut</button>
+  <button id="quit" class="quit">Close Shrike</button>
+</nav>
+
+<main id="main">
+  <p id="closed" class="banner" hidden>Shrike is closed. The radar and the proxy have stopped. You can close this window and start Shrike again.</p>
+  <p id="stale" class="banner stale" hidden>Shrike has new files since it started. Choose Close Shrike at the bottom left, then start it again. Closing the window alone is not enough.</p>
+  <div id="parts" class="parts" role="group" aria-label="Tools in this section" hidden></div>
+  <section id="view-radar" class="view">
+    <header class="top">
+      <h1>Scope radar</h1>
+      <p id="pulse" class="pulse">Loading.</p>
+      <div class="actions">
+        <button id="btn-notis" class="btn quiet" title="Sends a test notice to your phone">Send test notice</button>
+        <button id="btn-run" class="btn primary">Check now</button>
+      </div>
+    </header>
+    <p id="banner" class="banner" hidden></p>
+
+    <div class="split">
+      <section class="pane" aria-labelledby="h-events">
+        <h2 id="h-events">Alerts</h2>
+        <ol id="events" class="events"></ol>
+      </section>
+      <section class="pane" aria-labelledby="h-sources">
+        <h2 id="h-sources">Platforms</h2>
+        <ul id="sources" class="sources"></ul>
+        <p id="notis-state" class="note"></p>
+        <p id="bg-state" class="note"></p>
+        <div class="actions"><button id="bg-switch" class="btn quiet" hidden>Run in the background</button></div>
+      </section>
+    </div>
+
+    <section class="pane" aria-labelledby="h-programs">
+      <div class="pane-top">
+        <h2 id="h-programs">Programs <span id="count" class="count"></span></h2>
+        <div class="filters">
+          <input id="f-q" type="search" placeholder="Search name or target" aria-label="Search programs">
+          <select id="f-platform" aria-label="Platform"><option value="">All platforms</option></select>
+          <label class="chip"><input id="f-open" type="checkbox" checked> Open</label>
+          <label class="chip"><input id="f-bounty" type="checkbox" checked> Pays</label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Program</th><th>Platform</th><th class="r">Targets in scope</th><th>First seen</th><th>Status</th></tr></thead>
+          <tbody id="programs"></tbody>
+        </table>
+      </div>
+      <p id="programs-empty" class="empty" hidden></p>
+    </section>
+  </section>
+
+
+  <section id="view-proxy" class="view" data-tab="hist" hidden>
+    <header class="top">
+      <h1>Proxy</h1>
+      <div class="tabs" role="tablist" aria-label="Proxy sections">
+        <button class="tab" role="tab" data-ptab="hist" aria-selected="true">History <span id="p-count" class="n"></span></button>
+        <button class="tab" role="tab" data-ptab="icpt" aria-selected="false">Intercept <span id="pt-icpt-n" class="n"></span></button>
+        <button class="tab" role="tab" data-ptab="rules" aria-selected="false">Rewrite rules <span id="pt-rules-n" class="n"></span></button>
+        <button class="tab" role="tab" data-ptab="out" aria-selected="false">Out of scope</button>
+      </div>
+      <div class="actions">
+        <button id="p-clean" class="btn quiet">Clean up</button>
+        <select id="p-profile" class="pick" aria-label="Account in the test browser" title="Each account gets a browser profile and logins of its own"><option value="">Default profile</option><option value="A">Account A</option><option value="B">Account B</option><option value="C">Account C</option><option value="__new">New account…</option></select>
+        <button id="p-browser" class="btn primary core">Open test browser</button>
+      </div>
+    </header>
+    <p id="p-pulse" class="pulse"></p>
+    <p id="p-banner" class="banner" hidden></p>
+
+    <section class="pane" data-ppanel="icpt" aria-labelledby="h-icpt">
+      <div class="pane-top">
+        <h2 id="h-icpt">Intercept <span id="ic-count" class="count"></span></h2>
+        <div class="filters">
+          <label><input id="ic-on" type="checkbox"> Hold requests</label>
+          <label><input id="ic-resp" type="checkbox"> Hold responses too</label>
+          <label class="ic-f">Methods <input id="ic-methods" type="search" placeholder="empty = all" title="GET opens a page, POST usually sends a form. Separate several with a comma."></label>
+          <label class="ic-f">Path contains <input id="ic-path" type="search" placeholder="empty = all"></label>
+          <button id="ic-filter" class="btn quiet">Save filter</button>
+          <button id="ic-all" class="btn quiet">Send all</button>
+        </div>
+      </div>
+      <div id="ic-box" class="split even" hidden>
+        <div class="table-wrap">
+          <table class="flows">
+            <thead><tr><th>Type</th><th>Method</th><th>Host</th><th>Path</th><th class="r">Waited</th></tr></thead>
+            <tbody id="ic-rows"></tbody>
+          </table>
+        </div>
+        <div>
+          <label class="field"><span id="ic-what">Choose a held request</span>
+            <textarea id="ic-raw" rows="16" spellcheck="false"></textarea></label>
+          <div class="actions">
+            <button id="ic-send" class="btn primary core">Send</button>
+            <button id="ic-orig" class="btn quiet">Send unchanged</button>
+            <button id="ic-drop" class="btn quiet">Drop</button>
+            <span id="ic-state" class="note inline"></span>
+          </div>
+        </div>
+      </div>
+      <p id="ic-note" class="note"></p>
+    </section>
+
+    <section class="pane" data-ppanel="rules" aria-labelledby="h-rules">
+      <div class="pane-top"><h2 id="h-rules">Rewrite rules <span id="ru-count" class="count"></span></h2></div>
+      <div class="table-wrap">
+        <table class="mapt">
+          <thead><tr><th>On</th><th>Where</th><th>Match</th><th>Replace with</th><th>Host</th><th class="r">Hits</th><th></th></tr></thead>
+          <tbody id="ru-rows"></tbody>
+        </table>
+      </div>
+      <div class="inline-row ru-form">
+        <label class="field">Where <select id="ru-where"></select></label>
+        <label class="field">Match <input id="ru-match" type="text" spellcheck="false" placeholder="empty = add a header"></label>
+        <label class="field">Replace with <input id="ru-replace" type="text" spellcheck="false" placeholder="empty = remove"></label>
+        <label class="field">Only hosts containing <input id="ru-host" type="text" spellcheck="false" placeholder="every host in scope"></label>
+        <label class="field ru-check"><span>Regex</span><input id="ru-regex" type="checkbox"></label>
+        <button id="ru-add" class="btn quiet">Add rule</button>
+      </div>
+    </section>
+
+    <section class="pane flat" data-ppanel="out" aria-labelledby="h-out">
+      <div class="pane-top"><h2 id="h-out">Out of scope <span id="po-count" class="count"></span></h2>
+        <p class="note inline">Only where the traffic went. No headers, content or query strings are saved.</p></div>
+      <div class="table-wrap">
+        <table class="mapt">
+          <thead><tr><th>Time</th><th>Method</th><th>Host</th><th>Path</th><th class="r">Status</th></tr></thead>
+          <tbody id="po-rows"></tbody>
+        </table>
+      </div>
+      <p id="po-empty" class="empty" hidden>No out-of-scope traffic yet. When the test browser reaches a host outside the chosen scope, it is listed here.</p>
+    </section>
+
+    <section class="hist-pane" data-ppanel="hist" aria-labelledby="h-flows">
+      <h2 id="h-flows" class="sr">History</h2>
+      <div class="filters-box">
+        <div class="filters pf-bar">
+          <input id="pf-q" type="search" placeholder="Filter by host, path or note" aria-label="Filter requests">
+          <button id="pf-all" class="chip" aria-pressed="true">All</button>
+          <button id="pf-write" class="chip" aria-pressed="false" title="Every method except GET, HEAD and OPTIONS">Changes data</button>
+          <button id="pf-err" class="chip" aria-pressed="false" title="Status 400 and above">Errors</button>
+          <label class="chip"><input id="pf-nostatic" type="checkbox"> Hide static files</label>
+          <button id="pf-more" class="chip" aria-expanded="false" aria-controls="pf-extra">More filters</button>
+          <span id="pf-shown"></span>
+        </div>
+        <div id="pf-extra" class="filters" hidden>
+          <label><input id="pf-deep" type="checkbox"> Search headers and content too</label>
+          <select id="pf-host" aria-label="Host"><option value="">All hosts</option></select>
+          <select id="pf-method" aria-label="Method"><option value="">All methods</option><option value="@write">Changes data</option><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>OPTIONS</option></select>
+          <select id="pf-status" aria-label="Status"><option value="">All statuses</option><option value="errors">Errors (400+)</option><option value="2">2xx</option><option value="3">3xx</option><option value="4">4xx</option><option value="5">5xx</option></select>
+          <select id="pf-who" aria-label="Account"><option value="">All accounts</option></select>
+          <select id="pf-tool" aria-label="Tool"><option value="">All tools</option><option value="proxy">Test browser</option><option value="repeater">Repeater</option><option value="abtest">A/B test</option><option value="fuzzer">Fuzzer</option><option value="assistant">Assistant</option><option value="parallel">Parallel send</option></select>
+          <select id="pf-time" aria-label="Time"><option value="">Any time</option><option value="3600">Last hour</option><option value="86400">Last 24 hours</option><option value="604800">Last 7 days</option></select>
+          <label><input id="pf-program" type="checkbox"> Only the chosen program</label>
+        </div>
+      </div>
+      <div class="table-wrap flows-wrap">
+        <table class="flows">
+          <thead><tr><th>No.</th><th>Time</th><th>Method</th><th>Host</th><th>Path</th><th>Status</th><th class="r">Size</th><th>Type</th><th class="r">ms</th><th>Account</th><th>Tool</th></tr></thead>
+          <tbody id="p-flows"></tbody>
+        </table>
+        <p id="p-empty" class="empty" hidden></p>
+        <button id="p-older" class="btn quiet" hidden>Show older</button>
+      </div>
+    </section>
+
+    <div id="p-detail" class="split even detail" data-ppanel="hist" hidden>
+      <section class="pane" aria-label="Request"><div class="pane-top"><h2 id="p-req-title">Request</h2><div class="actions"><button id="p-to-rep" class="btn quiet" title="Open in Repeater">Repeater</button><button id="p-to-fuzz" class="btn quiet" title="Open in Fuzzer">Fuzzer</button><button id="p-to-ab" class="btn quiet" title="Repeat as another account">A/B test</button><button id="p-to-curl" class="btn quiet" title="Copy the request as a curl command">Copy as cURL</button><button id="p-to-ws" class="btn quiet" title="Save in the workspace">Save</button><button id="p-to-img" class="btn quiet" title="Save request and response as an image">Image</button></div></div>
+        <div class="inline-row who-row"><label class="field">Sent by <input id="p-who" type="text" list="p-who-list" autocomplete="off" placeholder="unknown"></label><datalist id="p-who-list"></datalist>
+        <label class="field grow">Note <input id="p-note" type="text" autocomplete="off" placeholder="Step or note, included in the evidence file"></label></div>
+        <pre id="p-req" class="http"></pre></section>
+      <section class="pane" aria-label="Response"><div class="pane-top"><h2 id="p-resp-title">Response</h2>
+        <div class="actions"><div class="seg" role="group" aria-label="How the response is shown"><button data-pmode="pretty" aria-pressed="true">Formatted</button><button data-pmode="raw" aria-pressed="false">Raw</button><button data-pmode="headers" aria-pressed="false">Headers</button></div>
+          <input id="p-find" type="search" placeholder="Find in response" aria-label="Find in response"><span id="p-find-n" class="count"></span><button id="p-close" class="btn quiet" title="Close the request and see the whole list">Close</button></div></div>
+        <pre id="p-resp" class="http"></pre>
+        <div id="p-ws" hidden><h2>WebSocket messages</h2><ol id="p-ws-list" class="wsl"></ol></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="view-clean" class="view" hidden>
+    <header class="top">
+      <h1>Clean up</h1>
+      <p id="cl-pulse" class="pulse">Mask or delete passwords, sessions and keys in the history.</p>
+    </header>
+    <section class="pane" aria-labelledby="h-locks">
+      <h2 id="h-locks">Locked reports</h2>
+      <p class="note">While a report is open, lock its traffic. Locked requests cannot be masked, deleted or cleaned away, whatever you choose below.</p>
+      <ul id="lk-list" class="reclist"></ul>
+      <div class="inline-row ru-form">
+        <label class="field">Report <input id="lk-name" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Acme, account takeover"></label>
+        <label class="field">What to lock <select id="lk-host"></select></label>
+        <button id="lk-add" class="btn quiet">Lock</button>
+      </div>
+    </section>
+    <section class="pane">
+      <h2>1. Choose requests</h2>
+      <div class="inline-row ru-form">
+        <label class="field">Host <select id="cl-host"><option value="">All hosts</option><option value="@scope">Hosts of the chosen program</option></select></label>
+        <label class="field">Age <select id="cl-age"><option value="0">All requests</option><option value="1">Older than 1 hour</option><option value="24">Older than 1 day</option><option value="168">Older than 7 days</option><option value="720">Older than 30 days</option></select></label>
+        <button id="cl-count" class="btn quiet">Count</button>
+      </div>
+      <p id="cl-result" class="note" role="status"></p>
+      <h2 class="gap">2. Choose what to do</h2>
+      <ul class="acts">
+        <li><button id="cl-logins" class="btn primary core">Mask logins</button><span>Only requests with a password field. Their headers, passwords, card numbers and tokens become [masked].</span></li>
+        <li><button id="cl-secrets" class="btn quiet">Mask all secrets</button><span>Every cookie, token and key in the chosen requests, and in Repeater when all hosts are chosen. Those requests can no longer be sent again with their login.</span></li>
+        <li><button id="cl-delete" class="btn quiet">Delete requests</button><span>Removes the chosen requests completely. Locked ones, and ones you saved or wrote a note on, stay.</span></li>
+      </ul>
+      <p id="cl-job" class="note" role="status" hidden></p>
+      <p class="note">None of this can be undone. Accounts under Access tests are not touched. The database is compacted afterwards, so the old values leave the disk.</p>
+    </section>
+    <div class="split even">
+      <section class="pane">
+        <h2>Shrink the database</h2>
+        <p class="note">Merges and compresses responses that are the same. No request is lost, and each response is compared before the old copy is removed. Best done when you are not testing.</p>
+        <label class="check"><input id="cl-backup" type="checkbox" checked> Make a backup first (needs as much space as the database)</label>
+        <div class="actions"><button id="cl-shrink" class="btn quiet">Shrink database</button></div>
+      </section>
+      <section class="pane">
+        <h2>Move to an archive</h2>
+        <p class="note">Moves the requests you chose above to a session of their own, where you can still open and search them. Requests with a note or saved in the workspace are copied, and also stay here.</p>
+        <label class="field">Name of the archive <input id="cl-aname" type="text" maxlength="30" autocomplete="off" placeholder="e.g. Archive Acme"></label>
+        <div class="actions"><button id="cl-archive" class="btn quiet">Move to archive</button></div>
+      </section>
+    </div>
+  </section>
+
+
+  <section id="view-sessions" class="view" hidden>
+    <header class="top">
+      <h1>Sessions</h1>
+      <p id="ss-pulse" class="pulse">Several Shrikes at once, each with a program of its own.</p>
+    </header>
+    <section class="pane">
+      <div class="table-wrap">
+        <table class="mapt">
+          <thead><tr><th>Session</th><th>Status</th><th>Program</th><th class="r">Port</th><th></th></tr></thead>
+          <tbody id="ss-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <div class="split even">
+      <section class="pane">
+        <h2>New session</h2>
+        <label class="field">Name <input id="ss-name" type="text" maxlength="30" autocomplete="off" placeholder="e.g. Acme"></label>
+        <label class="check"><input id="ss-copy" type="checkbox"> Same program, settings and accounts as here. You confirm the rules again in the new session.</label>
+        <div class="actions"><button id="ss-start" class="btn primary core">Start session</button><span id="ss-state" class="note inline" role="status"></span></div>
+      </section>
+      <section class="pane">
+        <h2>Bring in an old copy</h2>
+        <label class="field">Folder of the other copy <input id="ss-folder" type="text" autocomplete="off" spellcheck="false" placeholder="D:\Old copy"></label>
+        <label class="field">Name of the session <input id="ss-aname" type="text" maxlength="30" autocomplete="off" placeholder="e.g. Shrike 2"></label>
+        <div class="actions"><button id="ss-adopt" class="btn quiet">Copy here</button><span id="ss-astate" class="note inline" role="status"></span></div>
+        <p class="note">History, accounts, workspace and scope are copied. The original is not changed. The test browsers do not come along, so you log in again.</p>
+      </section>
+    </div>
+  </section>
+
+
+  <section id="view-coverage" class="view" hidden>
+    <header class="top">
+      <h1>Coverage</h1>
+      <p id="cv-pulse" class="pulse">What is left to test, from a file you keep for each program.</p>
+      <div class="actions"><select id="cv-file" class="pick" aria-label="File"></select><button id="cv-new" class="btn primary core" hidden>New file</button><label class="chip"><input id="cv-open" type="checkbox" checked> Only what is left</label></div>
+    </header>
+    <p id="cv-none" class="empty" hidden></p>
+    <div id="cv-body" class="split even">
+      <section class="pane"><h2>Vulnerability classes <span id="cv-mcount" class="count"></span></h2>
+        <div class="table-wrap"><table class="mapt"><thead><tr><th>Status</th><th>Area</th><th>Class</th><th>Note</th></tr></thead><tbody id="cv-matrix"></tbody></table></div></section>
+      <div class="stack">
+        <section class="pane"><h2>Features <span id="cv-fcount" class="count"></span></h2>
+          <div class="table-wrap"><table class="mapt"><thead><tr><th>Status</th><th>Feature</th><th>Note</th></tr></thead><tbody id="cv-features"></tbody></table></div></section>
+        <section class="pane"><div class="pane-top"><h2>Do not repeat <span id="cv-ccount" class="count"></span></h2><input id="cv-q" class="num wide-num" type="search" placeholder="Filter" aria-label="Filter"></div><ul id="cv-closed" class="reclist"></ul></section>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="view-scope" class="view" hidden>
+    <header class="top">
+      <h1>Scope and rules</h1>
+      <p id="s-pulse" class="pulse">Loading.</p>
+    </header>
+
+    <p id="s-switch" class="banner stale" hidden></p>
+    <section id="s-asks" class="pane asks" aria-labelledby="h-asks" hidden>
+      <h2 id="h-asks">An assistant is waiting for your answer</h2>
+      <div id="s-askall" class="actions" hidden><button id="s-yesall" class="btn quiet"></button><button id="s-noall" class="btn quiet">Refuse all</button></div>
+      <ul id="s-asklist"></ul>
+    </section>
+    <div class="split even">
+      <div class="stack">
+        <section class="pane" aria-labelledby="h-sprog">
+          <h2 id="h-sprog">Program</h2>
+          <input id="s-q" class="wide" type="search" placeholder="Search for a program to test, by name or target" aria-label="Search programs">
+          <ul id="s-results" class="results" hidden></ul>
+          <div id="s-active" hidden>
+            <p class="active-name"><span id="s-name"></span> <a id="s-link" target="_blank" rel="noopener noreferrer">Open the program page</a></p>
+            <div class="table-wrap">
+              <table><thead><tr><th>Target</th><th>Type</th><th>How Shrike reads it</th></tr></thead><tbody id="s-rows"></tbody></table>
+            </div>
+            <div class="actions">
+              <button id="s-refresh" class="btn quiet" title="You confirm the rules again afterwards">Update scope from the radar</button>
+              <button id="s-clear" class="btn quiet">Remove this program</button>
+            </div>
+          </div>
+          <p id="s-none" class="empty">No program is chosen. The proxy then saves everything you do in the test browser, and tools that send requests are blocked. Search for the program you want to test, and choose it.</p>
+        </section>
+
+        <section class="pane" aria-labelledby="h-stest">
+          <h2 id="h-stest">Is this address in scope?</h2>
+          <input id="s-test" class="wide" type="text" placeholder="https://api.example.com/v2/users" aria-label="Address to check" autocomplete="off">
+          <p id="s-verdict" class="note" role="status"></p>
+        </section>
+
+        <section class="pane" aria-labelledby="h-sai">
+          <h2 id="h-sai">What an assistant may do on its own</h2>
+          <div id="s-ai">
+            <label class="check"><input type="checkbox" data-ai="scope"> Choose a program and suggest changes to the scope</label>
+            <label class="check"><input type="checkbox" data-ai="rules"> Confirm the program's rules, with quotes from the page</label>
+            <label class="check"><input type="checkbox" data-ai="rate"> Raise the speed limit</label>
+            <label class="check"><input type="checkbox" data-ai="resume"> Resume paused traffic</label>
+          </div>
+          <p class="note tight-note">Saved at once. Which agents may use Shrike at all is on the page Connect with MCP. YOLO mode does not change what is ticked here. Hosts that the program does not list, and a new marker, always wait for your yes. An assistant can never remove an exception or turn off strict mode.</p>
+          <details id="s-ailog" hidden><summary>What they have changed</summary><ul id="s-ailist" class="ai-log"></ul></details>
+        </section>
+      </div>
+
+      <section class="pane" aria-labelledby="h-srules">
+        <h2 id="h-srules">Rules for this program</h2>
+        <label class="field">User-Agent marker that the program asks for
+          <input id="s-marker" type="text" placeholder="e.g. bugbounty-yourname, or X-Name: value for a header" autocomplete="off"></label>
+        <div class="two">
+          <label class="field">Most requests per second
+            <input id="s-rate" type="number" min="0.1" max="100" step="0.1"></label>
+          <label class="field">The limit covers
+            <select id="s-per"><option value="program">the whole program (safest)</option><option value="host">each host by itself</option></select></label>
+        </div>
+        <p class="note tight-note">Shared by the test browser, every tool and every session that tests the same program.</p>
+        <label class="field">Never touch these hosts, one per line. The proxy always blocks them.
+          <textarea id="s-exclude" rows="3" spellcheck="false" placeholder="blog.example.com"></textarea></label>
+        <label class="field">Your additions to the scope, one host per line
+          <textarea id="s-include" rows="3" spellcheck="false" placeholder="extra.example.com"></textarea></label>
+        <label class="check"><input id="s-strict" type="checkbox"> Strict mode: the test browser only reaches hosts in scope, and those you allow below.</label>
+        <label id="s-allow-box" class="field">Allowed out of scope in strict mode, one host per line
+          <textarea id="s-allow" rows="2" spellcheck="false" placeholder="*.gstatic.com"></textarea></label>
+        <details id="s-more" class="gap">
+          <summary>Hosts that go past the proxy <span id="s-more-n" class="count"></span></summary>
+          <label class="field">One exact host per line. Their traffic is not recorded and has no speed limit. The test browser still adds the marker.
+            <textarea id="s-pass" rows="2" spellcheck="false" placeholder="login.example.com"></textarea></label>
+        </details>
+        <p id="s-bad" class="note bad" hidden></p>
+        <label class="check confirm"><input id="s-read" type="checkbox"> I have read the program's rules. Until this is ticked and saved, the tools send nothing.</label>
+        <p id="s-rulesby" class="note tight-note" hidden></p>
+        <div class="actions"><button id="s-save" class="btn primary core">Save rules</button><span id="s-dirty" class="note inline" role="status" hidden>You have changes that are not saved.</span></div>
+      </section>
+    </div>
+  </section>
+
+
+  <section id="view-repeater" class="view fill" hidden>
+    <header class="top">
+      <h1>Repeater</h1>
+      <p id="r-pulse" class="pulse">Change a request, send it again and compare the responses.</p>
+      <div class="actions"><button id="r-new" class="btn quiet">New empty request</button></div>
+    </header>
+    <p id="r-banner" class="banner" hidden></p>
+    <div class="rep">
+      <section class="pane rep-list" aria-labelledby="h-ritems">
+        <h2 id="h-ritems">Saved requests</h2>
+        <ul id="r-items" class="results flat"></ul>
+        <p id="r-none" class="empty" hidden>No requests yet. Open a request under Proxy and choose Repeater.</p>
+      </section>
+      <section id="r-editor" class="pane" hidden>
+        <div class="rep-head">
+          <input id="r-name" class="wide plain" type="text" aria-label="Name" autocomplete="off">
+          <button id="r-delete" class="btn quiet">Delete</button>
+        </div>
+        <label class="field">Target
+          <input id="r-target" type="text" placeholder="https://api.example.com" autocomplete="off"></label>
+        <label class="field grow">Request
+          <textarea id="r-raw" rows="18" spellcheck="false"></textarea></label>
+        <div class="actions">
+          <button id="r-send" class="btn primary core" title="Ctrl+Enter">Send</button>
+          <span class="joined"><input id="r-count" class="num" type="number" min="2" value="2" aria-label="How many at once"><button id="r-burst" class="btn quiet" title="Sends the same request several times at the same moment, for race condition tests">Send at once</button></span>
+          <button id="r-h2" class="btn quiet" title="Switch the first line between HTTP/1.1 and HTTP/2">HTTP/2</button>
+          <button id="r-to-fuzz" class="btn quiet" title="Open in Fuzzer">Fuzzer</button>
+          <span id="r-state" class="note inline" role="status"></span>
+        </div>
+      </section>
+      <section id="r-out" class="pane" hidden>
+        <h2 id="r-resp-title">Response</h2>
+        <pre id="r-resp" class="http"></pre>
+        <h2 class="gap">Sent <span class="count">tick two to compare</span></h2>
+        <ul id="r-sends" class="sends"></ul>
+        <div id="r-diff-box" hidden><h2 class="gap" id="r-diff-title">Difference</h2><pre id="r-diff" class="http diff"></pre></div>
+      </section>
+    </div>
+  </section>
+
+
+  <section id="view-wsrep" class="view fill" hidden>
+    <header class="top">
+      <h1>WebSocket</h1>
+      <p id="wr-pulse" class="pulse">Open a WebSocket under the same scope and speed limit, and send your own messages.</p>
+    </header>
+    <div class="split even">
+      <section class="pane">
+        <h2>Connection</h2>
+        <div class="inline-row ru-form">
+          <label class="field">Load from request No. <input id="wr-flow" type="text" inputmode="numeric" placeholder="e.g. 6123" autocomplete="off"></label>
+          <button id="wr-load" class="btn quiet">Load</button>
+        </div>
+        <label class="field">Address <input id="wr-url" type="text" placeholder="wss://host/path" spellcheck="false"></label>
+        <label class="field">Headers, one per line (Cookie, Origin …) <textarea id="wr-headers" rows="7" spellcheck="false"></textarea></label>
+        <div class="actions"><button id="wr-connect" class="btn primary core">Connect</button><button id="wr-close" class="btn quiet">Disconnect</button><span id="wr-state" class="note inline" role="status"></span></div>
+      </section>
+      <section class="pane">
+        <h2>Messages <span id="wr-count" class="count"></span></h2>
+        <ol id="wr-msgs" class="wsl"></ol>
+        <label class="field">Sent earlier <select id="wr-prev"><option value="">Choose a message from the history</option></select></label>
+        <label class="field">Message <textarea id="wr-text" rows="5" spellcheck="false"></textarea></label>
+        <div class="actions"><button id="wr-send" class="btn primary core" title="Ctrl+Enter">Send</button><label class="filters"><input id="wr-bin" type="checkbox"> Binary (hex)</label></div>
+      </section>
+    </div>
+  </section>
+
+
+  <section id="view-accounts" class="view" hidden>
+    <header class="top">
+      <h1>Access tests</h1>
+      <p id="a-pulse" class="pulse">Repeat one account's requests with another account's login and see what holds.</p>
+    </header>
+    <p id="a-banner" class="banner" hidden></p>
+    <div class="split even">
+      <section class="pane" aria-labelledby="h-acc">
+        <div class="pane-top"><h2 id="h-acc">Accounts</h2><button id="a-new" class="btn quiet">New account</button></div>
+        <ul id="a-list" class="chips"></ul>
+        <div id="a-form" hidden>
+          <label class="field">Name<input id="a-name" type="text" placeholder="Account B" autocomplete="off"></label>
+          <div class="inline-row">
+            <label class="field grow">Load the login from request No.<input id="a-flow" type="text" inputmode="numeric" placeholder="e.g. 142" autocomplete="off"></label>
+            <button id="a-pull" class="btn quiet">Load</button>
+          </div>
+          <label class="field">Login headers, one per line
+            <textarea id="a-headers" rows="5" spellcheck="false" placeholder="Cookie: session=...&#10;Authorization: Bearer ..."></textarea></label>
+          <label class="field">Check address: gives 200 only while the account is logged in
+            <input id="a-control" type="text" placeholder="https://app.example.com/api/me" autocomplete="off"></label>
+          <label class="field">Hosts the login may be sent to (empty = every host in scope)
+            <input id="a-hosts" type="text" placeholder="app.example.com, *.api.example.com" autocomplete="off"></label>
+          <p id="a-program" class="note"></p>
+          <div class="actions"><button id="a-save" class="btn primary core">Save account</button><button id="a-del" class="btn quiet">Delete</button></div>
+          <details id="a-refresh" class="gap">
+            <summary>Renew the session automatically</summary>
+            <label class="field">Renewal request: No. of a request in the history that gives a new session<input id="a-rflow" type="text" inputmode="numeric" placeholder="e.g. a refresh token request" autocomplete="off"></label>
+            <label class="field">Token in the response, as a regex with one group (optional)<input id="a-rregex" type="text" spellcheck="false" placeholder='"access_token":"([^"]+)"' autocomplete="off"></label>
+            <label class="field">Put the token in this header (optional)<input id="a-rheader" type="text" spellcheck="false" placeholder="Authorization: Bearer {token}" autocomplete="off"></label>
+            <div class="actions"><button id="a-rsave" class="btn quiet">Save renewal</button><button id="a-rnow" class="btn quiet">Renew now</button><span id="a-rstate" class="note inline" role="status"></span></div>
+          </details>
+        </div>
+        <p id="a-none" class="empty" hidden>No accounts yet. Create one for each test account, and load the login from a request that account made in the test browser.</p>
+      </section>
+
+      <section class="pane" aria-labelledby="h-abt">
+        <h2 id="h-abt">Test</h2>
+        <label class="field">The owner's requests, by No. in the history
+          <input id="t-flows" type="text" placeholder="e.g. 12, 15-18" autocomplete="off"></label>
+        <div class="two">
+          <label class="field">Send them as<select id="t-as"></select></label>
+          <label class="field">Compare with (the owner)<select id="t-base"></select></label>
+        </div>
+        <label class="field">Marker that only exists in the owner's data (optional)
+          <input id="t-marker" type="text" placeholder="e.g. PRIV-A" autocomplete="off"></label>
+        <label class="check"><input id="t-anon" type="checkbox"> Also send without any login</label>
+        <label class="check"><input id="t-changing" type="checkbox"> Include requests that change something (POST, PUT, PATCH, DELETE, and addresses with words like delete or cancel). If the access check fails, the owner's data really changes.</label>
+        <label id="t-check-box" class="field" hidden>Check request: No. of a GET where the owner reads what is changed
+          <input id="t-check" type="text" inputmode="numeric" placeholder="e.g. 41" autocomplete="off"></label>
+        <p id="t-check-note" class="note tight-note" hidden>Without a check request a refused change is marked unclear, because the status does not prove that nothing was written. With one, the owner reads the object before and after, and then sends the same request itself.</p>
+        <div class="actions"><button id="t-run" class="btn primary core">Run test</button><button id="t-stop" class="btn quiet" hidden>Stop</button>
+          <span id="t-state" class="note inline" role="status"></span></div>
+      </section>
+    </div>
+    <section id="t-out" class="pane" hidden aria-labelledby="h-res">
+      <h2 id="h-res">Results <span id="t-sum" class="count"></span></h2>
+      <div class="table-wrap">
+        <table class="abt">
+          <thead><tr><th class="r">No.</th><th>Method</th><th>Path</th><th class="r">Owner</th><th class="r">Test account</th><th class="r">No login</th><th>Verdict</th><th>Why</th></tr></thead>
+          <tbody id="t-rows"></tbody>
+        </table>
+      </div>
+      <p class="note">Possible means a lead to check by hand, not a confirmed bug. Click a row to see how the two responses differ.</p>
+      <div id="t-diff-box" hidden><h2 class="gap" id="t-diff-title">Difference</h2><pre id="t-diff" class="http diff"></pre></div>
+    </section>
+  </section>
+
+
+  <section id="view-fuzzer" class="view" hidden>
+    <header class="top">
+      <h1>Fuzzer</h1>
+      <p id="f-pulse" class="pulse">Mark a place in a request and try a list of values there.</p>
+    </header>
+    <p id="f-banner" class="banner" hidden></p>
+    <div class="split even">
+      <section class="pane" aria-labelledby="h-freq">
+        <h2 id="h-freq">Request</h2>
+        <label class="field">Target
+          <input id="f-target" type="text" placeholder="https://api.example.com" autocomplete="off"></label>
+        <label class="field">Request, with § around each position
+          <textarea id="f-raw" rows="16" spellcheck="false" placeholder="GET /v2/items/§12§ HTTP/1.1&#10;Host: api.example.com"></textarea></label>
+        <div class="actions">
+          <button id="f-mark" class="btn quiet">Mark selection</button>
+          <button id="f-clear" class="btn quiet">Remove marks</button>
+        </div>
+      </section>
+      <section class="pane" aria-labelledby="h-fpay">
+        <h2 id="h-fpay">Values to try</h2>
+        <label class="field">Take the values from
+          <select id="f-kind"><option value="lines">Lines I write here</option><option value="range">A number series</option><option value="file">A word list in the wordlists folder</option></select></label>
+        <label id="f-box-lines" class="field">One value per line<textarea id="f-lines" rows="6" spellcheck="false"></textarea></label>
+        <div id="f-box-range" class="inline-row" hidden>
+          <label class="field grow">From<input id="f-from" type="number" value="1"></label>
+          <label class="field grow">To<input id="f-to" type="number" value="100"></label>
+          <label class="field grow">Step<input id="f-step" type="number" value="1" min="1"></label>
+          <label class="field grow">Digits<input id="f-pad" type="number" value="0" min="0" max="20" title="Adds zeros in front, so 3 turns 7 into 007"></label>
+        </div>
+        <label id="f-box-file" class="field" hidden>Word list<select id="f-file"></select><span id="f-folder" class="note"></span></label>
+        <label class="field">With several positions
+          <select id="f-mode"><option value="sniper">One position at a time, the others keep their value</option><option value="all">The same value in all positions at once</option></select></label>
+        <label class="field">Flag responses that contain this text (optional)
+          <input id="f-grep" type="text" autocomplete="off"></label>
+        <label class="check"><input id="f-exact" type="checkbox"> Send the values exactly as written, without URL encoding</label>
+        <p id="f-plan" class="note"></p>
+        <div class="actions"><button id="f-run" class="btn primary core">Start</button><button id="f-stop" class="btn quiet" hidden>Stop</button>
+          <progress id="f-bar" max="1" value="0" aria-label="Progress" hidden></progress><span id="f-state" class="note inline" role="status"></span></div>
+      </section>
+    </div>
+    <section id="f-out" class="pane" hidden aria-labelledby="h-fres">
+      <div class="pane-top">
+        <h2 id="h-fres">Results <span id="f-sum" class="count"></span></h2>
+        <label class="chip"><input id="f-only" type="checkbox"> Only those that stand out</label>
+      </div>
+      <div class="table-wrap flows-wrap">
+        <table class="fz">
+          <thead><tr><th class="r" data-sort="n">No.</th><th data-sort="pos">Position</th><th data-sort="payload">Value</th><th class="r" data-sort="status">Status</th><th class="r" data-sort="len">Size</th><th class="r" data-sort="ms">Time, ms</th><th>Note</th></tr></thead>
+          <tbody id="f-rows"></tbody>
+        </table>
+      </div>
+      <p class="note">Click a heading to sort, and a row to see the response.</p>
+      <div id="f-resp-box" hidden><h2 class="gap" id="f-resp-title">Response</h2><pre id="f-resp" class="http"></pre></div>
+    </section>
+  </section>
+
+
+  <section id="view-workspace" class="view" hidden>
+    <header class="top">
+      <h1>Workspace</h1>
+      <p id="w-pulse" class="pulse">Loading.</p>
+      <div class="actions"><select id="w-program" class="pick" aria-label="Program"></select><button id="w-handover" class="btn quiet" title="One text file with rules, leads and saved requests, for yourself later or for an assistant">Write handover</button></div>
+    </header>
+    <div class="split even">
+      <div class="stack">
+        <section class="pane" aria-labelledby="h-wlead">
+          <h2 id="h-wlead">Leads</h2>
+          <ul id="w-lead" class="wl"></ul>
+          <div class="inline-row"><input id="w-lead-new" class="wide" type="text" placeholder="A lead to follow up" autocomplete="off"><input id="w-lead-flow" class="num wide-num" type="text" inputmode="numeric" placeholder="Request No." autocomplete="off" aria-label="Request number"><button class="btn quiet" data-add="lead">Add</button></div>
+        </section>
+        <section class="pane" aria-labelledby="h-wrules">
+          <h2 id="h-wrules">Rules and exceptions in short</h2>
+          <textarea id="w-rules" class="wide" rows="7" spellcheck="false" placeholder="The most important rules of the program: what is excluded, rules for accounts and marker, what must not be automated."></textarea>
+          <p id="w-rules-state" class="note" role="status"></p>
+        </section>
+        <section class="pane" aria-labelledby="h-wavoid">
+          <h2 id="h-wavoid">Do not repeat</h2>
+          <ul id="w-avoid" class="wl"></ul>
+          <div class="inline-row"><input id="w-avoid-new" class="wide" type="text" placeholder="Something already tried and closed" autocomplete="off"><button class="btn quiet" data-add="avoid">Add</button></div>
+        </section>
+        <section class="pane" aria-labelledby="h-wclean">
+          <h2 id="h-wclean">Cleanup list <span id="w-clean-count" class="count"></span></h2>
+          <ul id="w-cleanup" class="wl"></ul>
+          <div class="inline-row"><input id="w-cleanup-new" class="wide" type="text" placeholder="A test object to remove, and where it is" autocomplete="off"><button class="btn quiet" data-add="cleanup">Add</button></div>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="pane" aria-labelledby="h-wsaved">
+          <h2 id="h-wsaved">Saved requests</h2>
+          <ul id="w-saved" class="wl"></ul>
+          <p id="w-saved-none" class="empty" hidden>No saved requests. Open a request under Proxy and click Save.</p>
+        </section>
+        <section class="pane" aria-labelledby="h-wev">
+          <h2 id="h-wev">Evidence for a report</h2>
+          <label class="field">Title<input id="w-ev-title" type="text" placeholder="e.g. Account B reads account A's file" autocomplete="off"></label>
+          <label class="field">Requests to include, in order<input id="w-ev-flows" type="text" placeholder="e.g. 12, 15-18" autocomplete="off"></label>
+          <label class="check"><input id="w-ev-redact" type="checkbox" checked> Mask secrets in headers, addresses and content</label>
+          <label class="field">Values to keep readable, one per line (optional)<textarea id="w-ev-keep" rows="2" spellcheck="false" placeholder="e.g. a test secret the reader needs"></textarea></label>
+          <div class="actions"><button id="w-ev-check" class="btn primary core">Ready to report?</button><button id="w-ev-go" class="btn quiet">Save as text</button><button id="w-ev-img" class="btn quiet">Save as images</button><span id="w-ev-state" class="note inline" role="status"></span></div>
+          <ul id="w-ev-list" class="checks" hidden></ul>
+        </section>
+      </div>
+    </div>
+    <section id="w-out" class="pane" hidden aria-labelledby="h-wout">
+      <div class="pane-top"><h2 id="h-wout">Handover</h2><button id="w-copy" class="btn quiet">Copy text</button></div>
+      <p id="w-out-path" class="note"></p>
+      <pre id="w-out-text" class="http"></pre>
+    </section>
+  </section>
+
+
+  <section id="view-map" class="view" hidden>
+    <header class="top">
+      <h1>Target map</h1>
+      <p id="m-pulse" class="pulse">Every address each host has shown in the history.</p>
+      <div class="actions"><select id="m-host" class="pick" aria-label="Host"></select><input id="m-q" class="num wide-num" type="search" placeholder="Filter paths" aria-label="Filter"></div>
+    </header>
+    <section class="pane">
+      <div class="table-wrap">
+        <table class="mapt">
+          <thead><tr><th>Path</th><th>Methods</th><th>Status</th><th>Parameters in the address</th><th>Fields in the body</th><th class="r">Count</th></tr></thead>
+          <tbody id="m-rows"></tbody>
+        </table>
+      </div>
+      <p id="m-empty" class="empty" hidden>No traffic from this host yet. Use the site in the test browser to fill the map.</p>
+    </section>
+  </section>
+
+
+  <section id="view-passive" class="view" hidden>
+    <header class="top">
+      <h1>Passive checks</h1>
+      <p id="pa-pulse" class="pulse">Reads saved traffic. Nothing is sent.</p>
+      <div class="actions"><select id="pa-host" class="pick" aria-label="Host"></select><label class="chip"><input id="pa-all" type="checkbox"> All programs</label><button id="pa-reset" class="btn quiet">Start over</button><button id="pa-scan" class="btn primary core">Read new traffic</button></div>
+    </header>
+    <section class="pane">
+      <div class="table-wrap">
+        <table class="mapt">
+          <thead><tr><th>Weight</th><th>Observation</th><th>Host</th><th>Where</th><th>Details</th></tr></thead>
+          <tbody id="pa-rows"></tbody>
+        </table>
+      </div>
+      <p id="pa-empty" class="empty" hidden>No observations yet. Click Read new traffic.</p>
+      <p class="note">These are observations, not findings. Many programs do not accept missing headers or cookie flags as reports.</p>
+    </section>
+  </section>
+
+
+  <section id="view-recon" class="view" hidden>
+    <header class="top">
+      <h1>Recon</h1>
+      <p id="rc-pulse" class="pulse">Paths, hosts and parameters named in saved files. Nothing is sent.</p>
+      <div class="actions"><select id="rc-host" class="pick" aria-label="Host"></select><button id="rc-go" class="btn primary core">Read files</button></div>
+    </header>
+    <div class="split even">
+      <section class="pane">
+        <div class="pane-top"><h2>Paths <span id="rc-pcount" class="count"></span></h2>
+          <div class="actions"><label class="chip"><input id="rc-new" type="checkbox" checked> Only not visited</label><button id="rc-copy" class="btn quiet">Copy list</button></div></div>
+        <ul id="rc-paths" class="reclist"></ul>
+      </section>
+      <div class="stack">
+        <section class="pane"><h2>Hosts named <span id="rc-hcount" class="count"></span></h2><ul id="rc-hosts" class="reclist short"></ul></section>
+        <section class="pane"><h2>Parameter names <span id="rc-acount" class="count"></span></h2><p id="rc-params" class="tags"></p></section>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="view-brief" class="view" hidden>
+    <header class="top">
+      <h1>Program brief</h1>
+      <p id="bf-pulse" class="pulse">Dated copies of the program's brief and scope, and what has changed.</p>
+      <div class="actions"><button id="bf-fetch" class="btn primary core">Fetch from the platform</button></div>
+    </header>
+    <p id="bf-none" class="empty" hidden>No program is chosen. Choose one under Scope and rules.</p>
+    <div id="bf-body">
+      <section id="bf-dpane" class="pane">
+        <h2 id="bf-diff-title" hidden>Changed</h2>
+        <pre id="bf-diff" class="http diff" hidden></pre>
+        <p id="bf-nodiff" class="note" hidden>No difference in text or targets between the two latest versions.</p>
+        <p id="bf-known" class="note" hidden></p>
+      </section>
+      <section id="bf-tpane" class="pane" hidden>
+        <div class="pane-top"><h2>Targets in the latest version <span id="bf-tcount" class="count"></span></h2></div>
+        <div class="table-wrap">
+          <table class="mapt">
+            <thead><tr><th>Target</th><th>Address</th><th>Type</th><th>Tags</th></tr></thead>
+            <tbody id="bf-targets"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="bf-vpane" class="pane" hidden>
+        <div class="pane-top"><h2>Versions of the brief</h2></div>
+        <div class="table-wrap">
+          <table class="mapt">
+            <thead><tr><th>Published</th><th class="r">Days ago</th><th>About</th><th>By</th><th>Status</th></tr></thead>
+            <tbody id="bf-versions"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="pane">
+        <div class="pane-top"><h2>Paste the brief by hand</h2></div>
+        <p id="bf-pinfo" class="note"></p>
+        <label class="field">Copy the whole brief on the program page and paste it here. Do it again when you come back to the program, and you see what has changed.
+          <textarea id="bf-text" rows="6" spellcheck="false" placeholder="The program's rules, scope, exceptions and known issues"></textarea></label>
+        <div class="actions"><button id="bf-save" class="btn primary core">Save a dated copy</button></div>
+        <h2 id="bf-pdiff-title" class="gap" hidden>Changed</h2>
+        <pre id="bf-pdiff" class="http diff" hidden></pre>
+      </section>
+    </div>
+  </section>
+
+  <section id="view-surface" class="view" hidden>
+    <header class="top">
+      <h1>Functions</h1>
+      <p id="sf-pulse" class="pulse">What saved scripts name, compared with what has been called. Nothing is sent.</p>
+      <div class="actions"><button id="sf-seen" class="btn quiet">Mark all as seen</button><button id="sf-go" class="btn primary core">Read scripts</button></div>
+    </header>
+    <section class="pane">
+      <div class="pane-top"><h2>Names in the scripts <span id="sf-count" class="count"></span></h2>
+        <div class="actions"><select id="sf-kind" class="pick" aria-label="Type"><option value="">All types</option><option value="action">Server functions</option><option value="mutation">GraphQL changes</option><option value="query">GraphQL queries</option><option value="path">API addresses</option><option value="route">Pages with a parameter</option></select>
+          <input id="sf-q" class="num wide-num" type="search" placeholder="Filter" aria-label="Filter">
+          <label class="chip"><input id="sf-uncalled" type="checkbox" checked> Never called</label>
+          <label class="chip"><input id="sf-new" type="checkbox"> New since seen</label>
+          <label class="chip" title="Not in the scripts on the first day you recorded the host"><input id="sf-fresh" type="checkbox"> Added later</label></div></div>
+      <div class="table-wrap limit">
+        <table class="mapt">
+          <thead><tr><th>Type</th><th>Name</th><th>Id</th><th>Host of the script</th><th>First seen</th><th class="r">Called</th><th>Status</th></tr></thead>
+          <tbody id="sf-rows"></tbody>
+        </table>
+      </div>
+      <p id="sf-empty" class="empty" hidden>No scripts in scope yet. Scripts of 200 characters or less are skipped. Use the site in the test browser, and then click Read scripts.</p>
+    </section>
+    <section class="pane">
+      <div class="pane-top"><h2>Old against new <span id="sf-ccount" class="count"></span></h2></div>
+      <div id="sf-compare"></div>
+      <p id="sf-cempty" class="empty">Nothing yet where one request sent a password or a code and another did not.</p>
+    </section>
+    <section class="pane">
+      <div class="pane-top"><h2>Sensitive changes that were sent <span id="sf-scount" class="count"></span></h2></div>
+      <div class="table-wrap limit">
+        <table class="mapt">
+          <thead><tr><th>About</th><th>Request</th><th>Type</th><th>Host</th><th>Method</th><th>Proof that was sent</th><th>Status</th><th class="r">Count</th></tr></thead>
+          <tbody id="sf-srows"></tbody>
+        </table>
+      </div>
+      <p id="sf-sempty" class="empty" hidden>No saved requests yet that change email, phone, password, two-factor login, roles or keys.</p>
+    </section>
+  </section>
+
+
+  <section id="view-builds" class="view" hidden>
+    <header class="top">
+      <h1>Code changes</h1>
+      <p id="bd-pulse" class="pulse">New code on a target, compared with the last build.</p>
+    </header>
+    <div class="split even">
+      <section class="pane" aria-labelledby="h-watch"><h2 id="h-watch">Watched targets</h2><ul id="wt-list" class="reclist"></ul></section>
+      <section class="pane" aria-labelledby="h-wnew"><h2 id="h-wnew">Watch the chosen program</h2>
+        <p class="note">Shrike fetches the page and its public script files. It never logs in. Check that the program allows automated requests first.</p>
+        <label class="field">Pages, one per line <textarea id="wt-pages" rows="2" spellcheck="false" placeholder="https://app.example.com/"></textarea></label>
+        <label class="field">Other hosts that serve the scripts, one per line (optional) <textarea id="wt-hosts" rows="2" spellcheck="false" placeholder="cdn.example.com"></textarea></label>
+        <div class="inline-row ru-form"><label class="field">How often <select id="wt-hours"><option value="2">Every 2 hours</option><option value="6">Every 6 hours</option><option value="12">Every 12 hours</option><option value="24">Once a day</option></select></label>
+        <button id="wt-add" class="btn primary core">Start watching</button></div>
+      </section>
+    </div>
+    <div class="split even">
+      <section class="pane"><h2>Reports <span id="bd-count" class="count"></span></h2><ul id="bd-list" class="reclist"></ul>
+        <p id="bd-empty" class="empty" hidden>No reports yet. The first look only saves a copy. A report is written when the code changes.</p></section>
+      <section class="pane"><h2 id="bd-title">Report</h2><pre id="bd-text" class="http">Choose a report in the list.</pre></section>
+    </div>
+  </section>
+
+
+  <section id="view-codec" class="view fill" hidden>
+    <header class="top">
+      <h1>Decoder</h1>
+      <p class="pulse">Everything happens in this window. Your text is not saved or sent to any target.</p>
+    </header>
+    <section class="pane">
+      <div class="pane-top"><h2>Decode and encode</h2>
+        <div class="actions">
+          <select id="c-kind" class="pick" aria-label="Format"><option value="url">URL</option><option value="b64">Base64</option><option value="b64url">Base64 for addresses</option><option value="hex">Hex</option><option value="html">HTML characters</option><option value="jwt">JWT (read only)</option></select>
+          <button id="c-dec" class="btn primary core">Decode</button><button id="c-enc" class="btn quiet">Encode</button><button id="c-swap" class="btn quiet">Use result as text</button>
+        </div></div>
+      <div class="split even">
+        <label class="field">Text<textarea id="c-in" rows="8" spellcheck="false"></textarea></label>
+        <label class="field">Result<textarea id="c-out" rows="8" spellcheck="false" readonly></textarea></label>
+      </div>
+      <p id="c-state" class="note" role="status"></p>
+    </section>
+    <section class="pane">
+      <div class="pane-top"><h2>Compare two texts</h2><button id="c-diff" class="btn primary core">Compare</button></div>
+      <div class="split even">
+        <label class="field">Left<textarea id="c-a" rows="8" spellcheck="false"></textarea></label>
+        <label class="field">Right<textarea id="c-b" rows="8" spellcheck="false"></textarea></label>
+      </div>
+      <h2 id="c-diff-title" class="gap" hidden>Difference</h2>
+      <pre id="c-diff-out" class="http diff"></pre>
+    </section>
+  </section>
+
+
+  <section id="view-dom" class="view" hidden>
+    <header class="top">
+      <h1>DOM monitor</h1>
+      <p id="dw-pulse" class="pulse">Logs postMessage listeners, incoming messages and dangerous sinks in the test browser.</p>
+      <div class="actions"><button id="dw-clear" class="btn quiet">Clear log</button></div>
+    </header>
+    <div class="filters bar">
+      <label class="chip"><input id="dw-on" type="checkbox"> Monitor on</label>
+      <label>Canary <input id="dw-canary" class="num wide-num" type="text" spellcheck="false" title="A text that is easy to recognise. The monitor shows where it ends up."></label>
+      <button id="dw-save" class="btn quiet">Save canary</button>
+      <label>Origin <select id="dw-origin" class="pick"></select></label>
+    </div>
+    <div class="split even">
+      <section class="pane">
+        <h2>Message listeners <span id="dw-lcount" class="count"></span></h2>
+        <div class="table-wrap">
+          <table class="mapt">
+            <thead><tr><th>Sender check</th><th>Origin</th><th>How</th><th>Where in the code</th><th class="r">Seen</th></tr></thead>
+            <tbody id="dw-listeners"></tbody>
+          </table>
+        </div>
+        <p id="dw-lempty" class="empty" hidden>No listeners yet. Turn the monitor on and reload the page in the test browser.</p>
+      </section>
+      <section class="pane">
+        <div class="pane-top"><h2>Events <span id="dw-ecount" class="count"></span></h2>
+          <div class="filters"><label class="chip"><input id="dw-only" type="checkbox"> Only canary and javascript:</label><label class="chip"><input id="dw-msgs" type="checkbox" checked> Messages</label></div></div>
+        <div class="table-wrap">
+          <table class="mapt">
+            <thead><tr><th>Time</th><th>Type</th><th>Origin</th><th>Details</th><th class="r">Count</th></tr></thead>
+            <tbody id="dw-events"></tbody>
+          </table>
+        </div>
+        <p id="dw-eempty" class="empty" hidden>No events yet.</p>
+      </section>
+    </div>
+    <section class="pane">
+      <h2 id="dw-dtitle">Details</h2>
+      <pre id="dw-detail" class="http">Click a listener or an event.</pre>
+    </section>
+    <section class="pane">
+      <h2>Pages <span id="dw-pcount" class="count"></span></h2>
+      <ul id="dw-pages" class="reclist short"></ul>
+    </section>
+  </section>
+
+
+  <section id="view-mcp" class="view" hidden>
+    <header class="top">
+      <h1>Connect with MCP</h1>
+      <p class="pulse">Lets agents of your own, such as Claude Desktop or Claude Code, use Shrike.</p>
+      <div class="actions"><button id="mc-test" class="btn primary core">Test the connection</button><span id="mc-state" class="note inline" role="status"></span></div>
+    </header>
+    <section class="pane" aria-labelledby="h-agents">
+      <h2 id="h-agents">Agents <span id="mc-here" class="count"></span></h2>
+      <div class="table-wrap"><table class="mapt"><thead><tr><th>Agent</th><th>Now</th><th>Last used</th><th>Calls</th><th>May</th><th></th></tr></thead><tbody id="mc-agents"></tbody></table></div>
+      <p id="mc-none" class="note" role="status">Loading.</p>
+      <p class="note tight-note">The name is what the agent calls itself. Allow only one that you have just started yourself.</p>
+      <label class="check"><input type="checkbox" id="mc-notify"> Show a desktop notice when something waits for my answer</label>
+    </section>
+    <section id="mc-yolo" class="pane yolo" aria-labelledby="h-yolo">
+      <h2 id="h-yolo">YOLO mode <span id="mc-yolo-state" class="count"></span></h2>
+      <div id="mc-yolo-off">
+        <p><b>Off.</b> Agents you allow can use the tools at the bottom of this page. Turn YOLO mode on, and every connected agent can use every function of Shrike without asking you.</p>
+        <p class="yolo-h">What can go wrong</p>
+        <ul class="yolo-list">
+          <li><b>It sees your logins.</b> Passwords, cookies and tokens in your traffic are no longer hidden. What it sees usually goes to the company that runs its model.</li>
+          <li><b>It can break a program's rules.</b> It sends without asking, and some rules, such as forbidden tests, are not something Shrike can check. You are the one responsible.</li>
+          <li><b>It can be tricked.</b> Text on a website may give it orders. You will not see each step before it happens.</li>
+          <li><b>It can change your accounts</b> at the target: send, buy, or remove things there.</li>
+        </ul>
+        <p><b>Your safety net stays.</b> It still needs your click to delete, to test a host that the program does not list, to remove an exception, to raise the speed limit, or to resume paused traffic. Read those questions before you click Allow.</p>
+        <p>YOLO mode ends when Shrike closes. Use it only with test accounts.</p>
+        <div class="actions"><label class="field">Write YOLO if you accept this<input id="mc-word" type="text" autocomplete="off" spellcheck="false" maxlength="8"></label><button id="mc-yolo-go" class="btn danger" disabled>Turn on YOLO mode</button></div>
+      </div>
+      <div id="mc-yolo-on" hidden>
+        <p><b>On.</b> <span id="mc-yolo-since"></span> Every connected agent can use all of Shrike and sees your logins. Deleting, and wider scope or limits, still ask you.</p>
+        <div class="actions"><button id="mc-yolo-stop" class="btn live">Turn off YOLO mode</button></div>
+      </div>
+    </section>
+    <div class="split even">
+      <section class="pane">
+        <h2>Connect</h2>
+        <div id="mc-shapes" class="actions" role="group" aria-label="Kind of assistant"><button class="btn quiet" data-shape="json" aria-pressed="true">Claude Desktop and most others</button><button class="btn quiet" data-shape="code" aria-pressed="false">Claude Code</button><button class="btn quiet" data-shape="yaml" aria-pressed="false">Settings in YAML</button></div>
+        <ol id="mc-steps" class="steps"></ol>
+        <pre id="mc-text" class="http boxed" tabindex="0" aria-label="Text to copy"></pre>
+        <div class="actions"><button id="mc-copy" class="btn quiet">Copy</button></div>
+        <p class="note">The paths are for this computer. Shrike must be running when the assistant uses it.</p>
+      </section>
+      <section class="pane">
+        <h2>What an allowed agent may do</h2>
+        <p>Use every tool below, and send requests, without asking again. Choose Ask before each send if you want to read every request first.</p>
+        <p class="note">Scope, speed limit and marker always apply. Passwords and keys are hidden from it. It cannot answer Shrike's questions for you or allow itself more.</p>
+        <div class="actions"><button id="mc-rights" class="btn quiet">More limits under Scope and rules</button></div>
+        <h2 class="gap">First message to try</h2>
+        <p>Call Shrike's status tool, and tell me which program is active and what the rules are. Do not send anything.</p>
+        <p class="note">An assistant that can also run commands on your computer can go around these limits, as any program can.</p>
+        <h2 class="gap">Let it run on its own</h2>
+        <p>Many models refuse security work or stop halfway. For automatic work, use one that is approved for security testing, such as Claude with the Cyber Verification Program, or one that seldom refuses it.</p>
+        <p class="note">Many programs forbid automated testing, so read the rules first. The Guide has the steps.</p>
+      </section>
+    </div>
+    <section class="pane">
+      <h2>Tools <span id="mc-count" class="count"></span></h2>
+      <div class="table-wrap"><table class="mapt"><thead><tr><th>Tool</th><th>Kind</th><th>What it does</th></tr></thead><tbody id="mc-tools"></tbody></table></div>
+    </section>
+  </section>
+
+  <section id="view-chat" class="view fill" hidden>
+    <header class="top">
+      <h1>Assistant</h1>
+      <p id="ch-pulse" class="pulse">Claude Code on your computer, with Shrike's tools.</p>
+      <div class="actions"><select id="ch-model" class="pick" aria-label="Model"></select><select id="ch-mode" class="pick" aria-label="How it works"><option value="ask">Ask first</option><option value="auto">Work on its own</option></select><button id="ch-new" class="btn quiet">New chat</button></div>
+    </header>
+    <div class="chat-wrap">
+      <section class="pane chat-list">
+        <h2>Chats</h2>
+        <ul id="ch-convs" class="reclist"></ul>
+      </section>
+      <section class="pane chat-main">
+        <div id="ch-msgs" class="msgs" aria-live="polite"></div>
+        <div id="ch-asks"></div>
+        <div class="chat-input">
+          <textarea id="ch-text" rows="3" spellcheck="false" aria-label="Message" placeholder="Write to the assistant. Enter sends, Shift+Enter makes a new line."></textarea>
+          <div class="actions"><button id="ch-send" class="btn primary core">Send</button><button id="ch-stop" class="btn quiet" hidden>Stop</button><span id="ch-state" class="note inline" role="status"></span></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+
+  <section id="view-poc" class="view" hidden>
+    <header class="top">
+      <h1>PoC server</h1>
+      <p id="pc-pulse" class="pulse">Local test pages on two different origins, with one shared log.</p>
+      <div class="actions"><button id="pc-clear" class="btn quiet">Clear log</button></div>
+    </header>
+    <div class="split even">
+      <section class="pane">
+        <h2>Build a PoC</h2>
+        <div class="two">
+          <label class="field">Page <select id="pc-tpl"></select></label>
+          <label class="field">Runs from <select id="pc-origin"></select></label>
+        </div>
+        <div id="pc-fields"></div>
+        <label class="field">Address <input id="pc-url" type="text" readonly></label>
+        <div class="actions"><select id="pc-profile" class="pick" aria-label="Account"><option value="">Default profile</option><option value="A">Account A</option><option value="B">Account B</option><option value="C">Account C</option></select><button id="pc-open" class="btn primary core">Open in test browser</button><button id="pc-copy" class="btn quiet">Copy address</button></div>
+      </section>
+      <section class="pane">
+        <h2>Your own PoC files <span id="pc-fcount" class="count"></span></h2>
+        <ul id="pc-files" class="reclist short"></ul>
+        <label class="field">File name <input id="pc-name" type="text" placeholder="my-poc.html" spellcheck="false"></label>
+        <label class="field">Content <textarea id="pc-text" rows="12" spellcheck="false"></textarea></label>
+        <div class="actions"><button id="pc-save" class="btn primary core">Save</button><button id="pc-new" class="btn quiet">New from template</button><button id="pc-fopen" class="btn quiet">Open</button><button id="pc-del" class="btn quiet">Delete</button></div>
+      </section>
+    </div>
+    <section class="pane">
+      <h2>Log <span id="pc-lcount" class="count"></span></h2>
+      <div class="table-wrap">
+        <table class="mapt"><thead><tr><th>Time</th><th>Origin</th><th>Page</th><th>What</th><th>Data</th></tr></thead><tbody id="pc-log"></tbody></table>
+      </div>
+      <p id="pc-empty" class="empty" hidden>Nothing logged yet.</p>
+    </section>
+  </section>
+
+
+  <section id="view-callback" class="view" hidden>
+    <header class="top">
+      <h1>Callback</h1>
+      <p id="cb-pulse" class="pulse">Your own listener, reachable from the internet through a free Cloudflare tunnel.</p>
+      <div class="actions"><button id="cb-start" class="btn primary core">Start tunnel</button><button id="cb-stop" class="btn quiet">Stop tunnel</button><button id="cb-clear" class="btn quiet">Clear log</button></div>
+    </header>
+    <p id="cb-setup" class="banner stale" hidden></p>
+    <div class="split even">
+      <section class="pane">
+        <h2>One address per test</h2>
+        <div class="inline-row ru-form">
+          <label class="field">What are you testing? <input id="cb-label" type="text" placeholder="e.g. webhook, Request URL" autocomplete="off"></label>
+          <button id="cb-new" class="btn quiet">New address</button>
+        </div>
+        <ul id="cb-tokens" class="reclist short"></ul>
+      </section>
+      <section class="pane">
+        <h2>Give an address its own answer</h2>
+        <label class="field">Address <select id="cb-rtok"></select></label>
+        <div class="two">
+          <label class="field">Status <input id="cb-rstatus" type="number" min="100" max="599" value="200"></label>
+          <label class="field">Content type <input id="cb-rtype" type="text" value="application/json" spellcheck="false"></label>
+        </div>
+        <label class="field">Answer ({self} becomes the full address) <textarea id="cb-rbody" rows="4" spellcheck="false"></textarea></label>
+        <div class="actions"><button id="cb-rsave" class="btn quiet">Use this answer</button><button id="cb-rdel" class="btn quiet">Remove answer</button></div>
+      </section>
+    </div>
+    <section class="pane">
+      <h2>Hits <span id="cb-count" class="count"></span></h2>
+      <div class="table-wrap"><table class="mapt"><thead><tr><th>Time</th><th>Test</th><th>Method</th><th>Path</th><th>From</th><th>User-Agent</th></tr></thead><tbody id="cb-log"></tbody></table></div>
+      <p id="cb-none" class="empty" hidden>No hits yet. When something visits one of your addresses, it shows here.</p>
+      <pre id="cb-detail" class="http" hidden></pre>
+    </section>
+    <details class="pane"><summary>Tunnel log</summary><pre id="cb-tlog" class="http"></pre></details>
+  </section>
+
+
+</main>
+<footer class="status" id="status" data-mood="idle"><svg class="eye" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M1 13C5 5 13 2 23 4 20 6 19 8 18.5 10.5 21 15 14 21 8.5 19 5 18 2.5 16 1 13Z" fill="#E8E2D8"/><g class="open"><path d="M7 13.5c2-3 6-3.5 8.5-1.5-2 3.5-6 4-8.5 1.5Z" fill="#0F0F11"/><circle cx="11.3" cy="12.8" r="1.5" fill="#E0202E"/></g><g class="shut"><path d="M6.6 13.2c2.4-1.5 6.4-2.2 9.2-1.4-2 2.900-6.600 3.600-9.200 1.400Z" fill="#0F0F11"/><path d="M8.200 13.300c2 .6 4.400.2 6.200-1" fill="none" stroke="#E0202E" stroke-width=".9" stroke-linecap="round"/></g></svg><span id="say" role="status">Starting.</span><span class="right" id="st-hist"></span></footer>
+
+<aside id="drawer" class="drawer" hidden aria-labelledby="d-name">
+  <header>
+    <div>
+      <h2 id="d-name"></h2>
+      <p id="d-meta" class="pulse"></p>
+    </div>
+    <button id="d-close" class="btn quiet" >Close</button>
+  </header>
+  <div class="actions">
+    <button id="d-activate" class="btn primary core">Test this program</button>
+    <a id="d-link" class="btn quiet" target="_blank" rel="noopener noreferrer">Open the program page</a>
+    <button id="d-copy" class="btn quiet">Copy targets</button>
+    <button id="d-export" class="btn quiet">Save scope file</button>
+  </div>
+  <p class="note">Read the program's rules before you test anything. This list is the platform's scope entries, not a permission.</p>
+  <ul id="d-scopes" class="scopes"></ul>
+</aside>
+<aside id="guide" class="guide" hidden aria-labelledby="g-title">
+  <header><h2 id="g-title"></h2><button id="g-close" class="btn quiet">Close</button></header>
+  <div id="g-body"></div>
+</aside>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="app.js"></script>
+<script src="evidence.js"></script>
+<script src="proxy.js"></script>
+<script src="scope.js"></script>
+<script src="repeater.js"></script>
+<script src="ab.js"></script>
+<script src="fuzzer.js"></script>
+<script src="workspace.js"></script>
+<script src="insight.js"></script>
+<script src="surface.js"></script>
+<script src="more.js"></script>
+<script src="brief.js"></script>
+<script src="dom.js"></script>
+<script src="intercept.js"></script>
+<script src="chat.js"></script>
+<script src="mcp.js"></script>
+<script src="poc.js"></script>
+<script src="rules.js"></script>
+<script src="clean.js"></script>
+<script src="callback.js"></script>
+<script src="wsrep.js"></script>
+<script src="guide.js"></script>
+<script src="status.js"></script>
+<script src="strip.js"></script>
+<script src="notify.js"></script>
+</body>
+</html>

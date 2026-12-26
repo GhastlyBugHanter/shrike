@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shrike-proxy"
+dynamic = ["version"]
+description = "A local bug bounty workbench for you and your AI agent: intercepting proxy, repeater, access tests and scope radar, with scope and speed limits built in."
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE", "src/shrike/ui/fonts/*-LICENSE.txt"]
+authors = [{ name = "ghastlyhanter" }]
+keywords = ["bug bounty", "security testing", "proxy", "mcp"]
+classifiers = ["Development Status :: 4 - Beta", "Environment :: Web Environment", "Intended Audience :: Information Technology", "Programming Language :: Python :: 3", "Topic :: Security"]
+requires-python = ">=3.12"
+dependencies = ["mitmproxy>=12.1,<13"]
+
+[project.scripts]
+shrike = "shrike.__main__:main"
+
+[tool.hatch.version]
+path = "src/shrike/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shrike"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "README.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md", "LICENSE"]
