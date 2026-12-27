@@ -1,4 +1,4 @@
-# Shrike guide
+<h1 align="center"><img src="img/head-guide.png" width="100%" alt="Shrike guide"></h1>
 
 The same instructions are in the program: click **Guide** in the top bar, or press F1.
 

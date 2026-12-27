@@ -1,4 +1,4 @@
-# Helping out
+<h1 align="center"><img src="docs/img/head-contributing.png" width="100%" alt="Helping out with Shrike"></h1>
 
 Bug reports and ideas are very welcome. Open an issue and say what you did, what happened, and your system and Shrike version.
 

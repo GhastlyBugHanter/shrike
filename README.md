@@ -1,17 +1,20 @@
-<p align="center"><img src="https://raw.githubusercontent.com/GhastlyBugHanter/shrike/main/src/shrike/ui/logo.png" width="110" alt=""></p>
+<h1 align="center"><img src="https://raw.githubusercontent.com/GhastlyBugHanter/shrike/main/docs/img/banner.png" width="100%" alt="Shrike, the bug bounty workbench for you and your AI agent. A white sculpture of a shrike with a black mask and a red eye, on a thorn branch beside a red glass beetle."></h1>
 
-<h1 align="center">Shrike</h1>
-
-<p align="center">
-  <b>An open-source bug bounty workbench for you and your AI agent.</b><br>
-  It can use every tool. It cannot leave your scope without you.
-</p>
+<p align="center"><b>Your agent can use every tool. It cannot leave your scope without you.</b></p>
 
 <p align="center">
   <a href="https://github.com/GhastlyBugHanter/shrike/blob/main/LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
   <img alt="Python 3.12 or newer" src="https://img.shields.io/badge/python-3.12%2B-blue">
   <img alt="Windows, Linux and macOS" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey">
   <a href="https://github.com/GhastlyBugHanter/shrike/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/GhastlyBugHanter/shrike/actions/workflows/tests.yml/badge.svg"></a>
+</p>
+
+<p align="center">
+  <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="#start-here"><b>Start here</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/GhastlyBugHanter/shrike/blob/main/docs/GUIDE.md"><b>Guide</b></a> &nbsp;·&nbsp;
+  <a href="#let-it-run-on-its-own"><b>Agents</b></a> &nbsp;·&nbsp;
+  <a href="#security"><b>Security</b></a>
 </p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/GhastlyBugHanter/shrike/main/docs/demo.gif" width="820" alt="An agent connects to Shrike and waits. You allow it. It sends four requests inside the program's scope. A host outside the scope is refused, and when the agent asks to add it, only you can answer."></p>
@@ -22,13 +25,32 @@ Everything from finding a program to packing the evidence, in one window on your
 
 ## What you can do with it
 
-- **Find something to test.** The scope radar tells you when programs on HackerOne, Bugcrowd, Intigriti and YesWeHack open or add scope. It can also watch a site's scripts and tell you what changed.
-- **See and change traffic.** Intercepting proxy with a test browser, Repeater for HTTP/1.1, HTTP/2 and WebSocket, parallel sends, Fuzzer and Decoder.
-- **Test who may see what.** Repeat one account's requests with another account's login, and see what holds and what to check by hand.
-- **Look deeper.** Target map, functions found in scripts, passive checks, DOM monitor, PoC pages and callback addresses for blind bugs.
-- **Keep it in order.** Notes, leads and coverage for each program, several sessions at once, and evidence files with secrets masked.
+<table>
+  <tr>
+    <td width="84"><img src="https://raw.githubusercontent.com/GhastlyBugHanter/shrike/main/docs/img/icon-radar.png" width="60" alt=""></td>
+    <td><b>Find something to test.</b><br>The scope radar tells you when programs on HackerOne, Bugcrowd, Intigriti and YesWeHack open or add scope. It can also watch a site's scripts and tell you what changed.</td>
+  </tr>
+  <tr>
+    <td width="84"><img src="https://raw.githubusercontent.com/GhastlyBugHanter/shrike/main/docs/img/icon-traffic.png" width="60" alt=""></td>
+    <td><b>See and change traffic.</b><br>Intercepting proxy with a test browser, Repeater for HTTP/1.1, HTTP/2 and WebSocket, parallel sends, Fuzzer and Decoder.</td>
+  </tr>
+  <tr>
+    <td width="84"><img src="https://raw.githubusercontent.com/GhastlyBugHanter/shrike/main/docs/img/icon-access.png" width="60" alt=""></td>
+    <td><b>Test who may see what.</b><br>Repeat one account's requests with another account's login, and see what holds and what to check by hand.</td>
+  </tr>
+  <tr>
+    <td width="84"><img src="https://raw.githubusercontent.com/GhastlyBugHanter/shrike/main/docs/img/icon-deeper.png" width="60" alt=""></td>
+    <td><b>Look deeper.</b><br>Target map, functions found in scripts, passive checks, DOM monitor, PoC pages and callback addresses for blind bugs.</td>
+  </tr>
+  <tr>
+    <td width="84"><img src="https://raw.githubusercontent.com/GhastlyBugHanter/shrike/main/docs/img/icon-notes.png" width="60" alt=""></td>
+    <td><b>Keep it in order.</b><br>Notes, leads and coverage for each program, several sessions at once, and evidence files with secrets masked.</td>
+  </tr>
+</table>
 
 ## What makes it different
+
+<p align="center"><img src="https://raw.githubusercontent.com/GhastlyBugHanter/shrike/main/docs/img/scope.png" width="100%" alt="You set the limits and your agent uses the tools. Shrike sends requests that are in scope and saves them in the history. Requests outside the scope are refused, and only you can add a host."></p>
 
 - **The scope is built in.** Choose a program and every tool stays inside it, agents too. Requests to other hosts are refused, and one speed limit covers all tools together.
 - **You see your agents.** Claude Desktop, Claude Code or another assistant connects over MCP. You allow each one once, see what it did last, and can disconnect it. Passwords and keys are hidden from it, unless you turn on YOLO mode.

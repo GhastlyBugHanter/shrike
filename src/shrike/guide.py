@@ -11,7 +11,7 @@ def texts():
 
 
 def markdown():
-    out = ["# Shrike guide", "", "The same instructions are in the program: click **Guide** in the top bar, or press F1.", ""]
+    out = ['<h1 align="center"><img src="img/head-guide.png" width="100%" alt="Shrike guide"></h1>', "", "The same instructions are in the program: click **Guide** in the top bar, or press F1.", ""]
     for g in texts().values():
         out += ["## " + g["title"], "", g["what"], ""]
         for part in g["how"]:

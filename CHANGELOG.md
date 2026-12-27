@@ -1,4 +1,4 @@
-# Changelog
+<h1 align="center"><img src="docs/img/head-changelog.png" width="100%" alt="Shrike changelog"></h1>
 
 ## 0.3.1
 

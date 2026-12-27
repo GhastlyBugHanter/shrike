@@ -1,4 +1,4 @@
-# Security
+<h1 align="center"><img src="docs/img/head-security.png" width="100%" alt="Shrike security"></h1>
 
 Found a security hole in Shrike itself? Please do not open a public issue. Use "Report a vulnerability" under the Security tab on GitHub.
 
