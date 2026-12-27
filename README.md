@@ -7,6 +7,7 @@
   <img alt="Python 3.12 or newer" src="https://img.shields.io/badge/python-3.12%2B-blue">
   <img alt="Windows, Linux and macOS" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey">
   <a href="https://github.com/GhastlyBugHanter/shrike/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/GhastlyBugHanter/shrike/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://glama.ai/mcp/servers/GhastlyBugHanter/shrike"><img alt="Shrike on Glama" src="https://glama.ai/mcp/servers/GhastlyBugHanter/shrike/badges/score.svg"></a>
 </p>
 
 <p align="center">
