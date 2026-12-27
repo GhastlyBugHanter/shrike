@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- On PyPI, as `shrike-proxy`.
+- `shrike --help` lists every command.
+- Clearer about what YOLO mode shows an agent, and about which models to use.
+
 ## 0.3.0
 
 First public release.

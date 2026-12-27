@@ -1327,7 +1327,13 @@ def main():
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
             s.reconfigure(errors="replace")
-    ap = argparse.ArgumentParser(prog="python -m shrike", description=__doc__)
+    ap = argparse.ArgumentParser(prog="shrike", description="Shrike: a local bug bounty workbench. Without a command it opens the workbench.",
+                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog="""commands:
+  shrike mcp                  the MCP server for Claude and other assistants
+  shrike background on        keep the radar and code watching going while Shrike is closed (Windows); also off, status
+  shrike shortcut             an icon on the desktop and in the Start menu, or in the program menu on Linux
+  shrike radar                the scope radar on the command line
+  shrike --version            the version""")
     ap.add_argument("--port", type=int, default=None, help="the app's port; the session decides it when left out")
     ap.add_argument("--session", "--instance", default="", help="a session of its own: scope, history, accounts, browsers and ports")
     ap.add_argument("--home", default="", help="the folder for settings, traffic and reports")

@@ -1,4 +1,4 @@
-<p align="center"><img src="src/shrike/ui/logo.png" width="110" alt=""></p>
+<p align="center"><img src="https://raw.githubusercontent.com/GhastlyBugHanter/shrike/main/src/shrike/ui/logo.png" width="110" alt=""></p>
 
 <h1 align="center">Shrike</h1>
 
@@ -8,13 +8,13 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
+  <a href="https://github.com/GhastlyBugHanter/shrike/blob/main/LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
   <img alt="Python 3.12 or newer" src="https://img.shields.io/badge/python-3.12%2B-blue">
   <img alt="Windows, Linux and macOS" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey">
   <a href="https://github.com/GhastlyBugHanter/shrike/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/GhastlyBugHanter/shrike/actions/workflows/tests.yml/badge.svg"></a>
 </p>
 
-<p align="center"><img src="docs/demo.gif" width="820" alt="An agent connects to Shrike and waits. You allow it. It sends four requests inside the program's scope. A host outside the scope is refused, and when the agent asks to add it, only you can answer."></p>
+<p align="center"><img src="https://raw.githubusercontent.com/GhastlyBugHanter/shrike/main/docs/demo.gif" width="820" alt="An agent connects to Shrike and waits. You allow it. It sends four requests inside the program's scope. A host outside the scope is refused, and when the agent asks to add it, only you can answer."></p>
 
 Everything from finding a program to packing the evidence, in one window on your own computer. Work by hand, let an agent help, or let it run on its own inside limits that you set.
 
@@ -31,7 +31,7 @@ Everything from finding a program to packing the evidence, in one window on your
 ## What makes it different
 
 - **The scope is built in.** Choose a program and every tool stays inside it, agents too. Requests to other hosts are refused, and one speed limit covers all tools together.
-- **You see your agents.** Claude Desktop, Claude Code or another assistant connects over MCP. You allow each one once, see what it did last, and can disconnect it. Passwords and keys are hidden from it.
+- **You see your agents.** Claude Desktop, Claude Code or another assistant connects over MCP. You allow each one once, see what it did last, and can disconnect it. Passwords and keys are hidden from it, unless you turn on YOLO mode.
 - **It stays with you.** Shrike listens only on your own computer, has no account and sends no statistics.
 - **Instructions on every page.** Click Guide, or press F1.
 
@@ -56,12 +56,12 @@ Before you let it run:
 
 ### Which model
 
-Many models refuse security work, even when it is allowed, or stop halfway. That is a nuisance when you sit beside it, and it breaks a run on its own. **For automatic work, use a model that is approved for security testing or seldom refuses it.**
+Many models refuse security work, even when it is allowed, or stop halfway. That is a nuisance when you sit beside it, and it breaks a run on its own. **For automatic work, use a model that is approved for security testing.**
 
 - **Claude:** apply to Anthropic's [Cyber Verification Program](https://support.claude.com/en/articles/14604842). It is open to bug bounty hunters with a paid plan, and gives fewer interruptions in security work. Read what your level covers. Some refusals remain.
-- **Other models:** look for the same kind of verified access, or for a model that is made for security work.
+- **Other models:** look for the same kind of verified access.
 
-A model that seldom refuses also seldom stops itself. Keep the scope tight and the speed low, use only test accounts, and do not start with YOLO mode.
+An approved model can still make mistakes, and may not stop itself. Keep the scope tight and the speed low, use only test accounts, and do not start with YOLO mode.
 
 ## Install
 
@@ -70,18 +70,20 @@ Needs Python 3.12 or newer, and Chrome or Edge for the test browser.
 With [uv](https://docs.astral.sh/uv/):
 
 ```
-uv tool install git+https://github.com/GhastlyBugHanter/shrike
+uv tool install shrike-proxy
 shrike
 ```
 
 With pip:
 
 ```
-python -m pip install git+https://github.com/GhastlyBugHanter/shrike
+python -m pip install shrike-proxy
 shrike
 ```
 
-Both need [Git](https://git-scm.com). Shrike is not on PyPI yet, so do not install anything called Shrike from there.
+The package is called **shrike-proxy**. The one called only `shrike` on PyPI is not this program.
+
+To update: `uv tool upgrade shrike-proxy`, or `python -m pip install --upgrade shrike-proxy`.
 
 Want an icon? Click **Add shortcut** at the bottom left, or run `shrike shortcut`.
 
@@ -94,7 +96,7 @@ Shrike opens its own window. Closed it? Start Shrike again. It keeps running unt
 3. Open **Proxy** and click **Open test browser**. What you do there is saved in the history.
 4. Click a request to send it to Repeater, Fuzzer or Access tests.
 
-All instructions are in [docs/GUIDE.md](docs/GUIDE.md).
+All instructions are in [docs/GUIDE.md](https://github.com/GhastlyBugHanter/shrike/blob/main/docs/GUIDE.md).
 
 ## Commands
 
@@ -146,7 +148,7 @@ local_targets = yes
 
 ## Security
 
-What Shrike protects, what it does not, and how to report a hole: [SECURITY.md](SECURITY.md).
+What Shrike protects, what it does not, and how to report a hole: [SECURITY.md](https://github.com/GhastlyBugHanter/shrike/blob/main/SECURITY.md).
 
 ## Work on Shrike
 
@@ -159,6 +161,6 @@ Built on [mitmproxy](https://mitmproxy.org). The fonts in `src/shrike/ui/fonts` 
 
 ## Licence
 
-Copyright (C) 2026 ghastlyhanter, who is [GhastlyBugHanter](https://github.com/GhastlyBugHanter) on GitHub. Shrike is free software under the [GNU Affero General Public License, version 3](LICENSE). It comes without any warranty.
+Copyright (C) 2026 ghastlyhanter, who is [GhastlyBugHanter](https://github.com/GhastlyBugHanter) on GitHub. Shrike is free software under the [GNU Affero General Public License, version 3](https://github.com/GhastlyBugHanter/shrike/blob/main/LICENSE). It comes without any warranty.
 
 You may use it for paid work. If you spread a changed version, or let others use one over a network, you must share its source under the same licence. Need other terms? Open an issue. Later versions may come under other terms. A version you already have keeps its licence.

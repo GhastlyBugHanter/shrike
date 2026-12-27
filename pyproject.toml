@@ -15,6 +15,12 @@ classifiers = ["Development Status :: 4 - Beta", "Environment :: Web Environment
 requires-python = ">=3.12"
 dependencies = ["mitmproxy>=12.1,<13"]
 
+[project.urls]
+Homepage = "https://github.com/GhastlyBugHanter/shrike"
+Guide = "https://github.com/GhastlyBugHanter/shrike/blob/main/docs/GUIDE.md"
+Changelog = "https://github.com/GhastlyBugHanter/shrike/blob/main/CHANGELOG.md"
+Issues = "https://github.com/GhastlyBugHanter/shrike/issues"
+
 [project.scripts]
 shrike = "shrike.__main__:main"
 

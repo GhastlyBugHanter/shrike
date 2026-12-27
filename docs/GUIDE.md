@@ -670,9 +670,9 @@ Shows which agents are connected, and decides what they may do. An agent is an a
 
 ### Good to know
 
-- Many models refuse security work or stop halfway. For automatic work, use one that is approved for security testing, such as Claude with Anthropic's Cyber Verification Program, or one that seldom refuses it.
-- A model that seldom refuses also seldom stops itself. Keep the scope tight and the speed low, and use only test accounts.
-- What the assistant reads is sent to the company behind it. Passwords and keys are hidden, but not every private detail can be recognised.
+- Many models refuse security work or stop halfway. For automatic work, use one that is approved for security testing, such as Claude with Anthropic's Cyber Verification Program.
+- An approved model can still make mistakes, and may not stop itself. Keep the scope tight and the speed low, and use only test accounts.
+- What the assistant reads is sent to the company behind it. Passwords and keys are hidden unless YOLO mode is on, but not every private detail can be recognised.
 - With several sessions running, the assistant must say which one it means.
 - The key that lets it in is in your user data folder. Never share that folder.
 - An assistant that can also run commands can go around these limits. Give it only access you would give a person.
